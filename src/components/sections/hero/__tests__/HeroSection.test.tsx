@@ -61,10 +61,13 @@ describe("HeroSection", () => {
     expect(screen.getByRole("img", { name: en.a11y.coreImage })).toBeInTheDocument();
   });
 
-  it("mounts a provided core node over the fallback", () => {
-    wrap(<HeroSection core={<div data-testid="live-core" />} />);
-    expect(screen.getByTestId("live-core")).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: en.a11y.coreImage })).toBeInTheDocument();
+  it("mounts a provided core node in the core slot in place of the built-in fallback", () => {
+    // The core node owns its fallback (IntelligenceCore renders CoreFallback itself), so the
+    // hero does not stack a second labelled image under it.
+    const { container } = wrap(<HeroSection core={<div data-testid="live-core" />} />);
+    const slot = container.querySelector("[data-core-slot]");
+    expect(slot).toContainElement(screen.getByTestId("live-core"));
+    expect(screen.queryByRole("img", { name: en.a11y.coreImage })).not.toBeInTheDocument();
   });
 
   it("keeps the headline in the DOM while the boot overlay is still running", () => {

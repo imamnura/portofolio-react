@@ -24,7 +24,11 @@ type HeroSectionProps = {
    * Never pass false without a mounted BootSequence, or the content stays hidden.
    */
   ready?: boolean;
-  /** Live 3D core (Task 9 lazy IntelligenceCore), mounted over the static CoreFallback. */
+  /**
+   * Core visual for the hero's core slot, normally `<IntelligenceCore />` (lazy WebGL scene over
+   * its own static CoreFallback). It replaces the built-in fallback, so the node must render its
+   * own fallback. Omitted: the static CoreFallback is shown.
+   */
   core?: ReactNode;
 };
 
@@ -154,8 +158,11 @@ export function HeroSection({ ready = true, core }: HeroSectionProps) {
           >
             <OrbitalDecor className="absolute -inset-[22%] -z-10" />
             <div data-core-slot className="relative aspect-square">
-              <CoreFallback className="absolute inset-0" />
-              {core ? <div className="absolute inset-0">{core}</div> : null}
+              {core ? (
+                <div className="absolute inset-0">{core}</div>
+              ) : (
+                <CoreFallback className="absolute inset-0" />
+              )}
             </div>
             {/* Viewport annotations */}
             <div aria-hidden="true" className="pointer-events-none absolute inset-0">
