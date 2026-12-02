@@ -1,6 +1,7 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
+import { MotionGlobalConfig } from "framer-motion";
 import type { ReactNode } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DATA, DICT } from "../../../../constants";
 import { LangProvider } from "../../../../hooks/useLang";
 import { mockMatchMedia } from "../../../../test/mockMedia";
@@ -113,5 +114,37 @@ describe("HeroSection", () => {
     } finally {
       restore();
     }
+  });
+});
+
+describe("HeroSection ready contract", () => {
+  beforeEach(() => {
+    MotionGlobalConfig.skipAnimations = true;
+  });
+
+  afterEach(() => {
+    MotionGlobalConfig.skipAnimations = false;
+  });
+
+  const introWrapper = () => screen.getByText(en.hero2.intro).parentElement as HTMLElement;
+
+  it("holds secondary content while not ready and reveals it when ready flips", async () => {
+    const { rerender } = wrap(<HeroSection ready={false} />);
+    expect(screen.getByRole("heading", { level: 1, name: en.hero2.tagline })).toBeInTheDocument();
+    expect(introWrapper().style.opacity).toBe("0");
+    rerender(
+      <LangProvider initial="en">
+        <HeroSection ready />
+      </LangProvider>,
+    );
+    await waitFor(() => expect(introWrapper().style.opacity).toBe("1"));
+  });
+
+  it("reveals everything when ready is omitted", async () => {
+    wrap(<HeroSection />);
+    await waitFor(() => expect(introWrapper().style.opacity).toBe("1"));
+    expect(
+      screen.getByRole("link", { name: new RegExp(en.hero2.ctaProjects) }),
+    ).toBeInTheDocument();
   });
 });

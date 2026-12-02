@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DICT } from "../../../../constants";
 import { LangProvider } from "../../../../hooks/useLang";
 import { mockMatchMedia } from "../../../../test/mockMedia";
-import { BootSequence } from "../BootSequence";
+import { BootSequence, shouldSkipBoot } from "../BootSequence";
 
 const BOOT_KEY = "af:booted";
 
@@ -93,6 +93,39 @@ describe("BootSequence", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
+  it("moves focus to Skip while the overlay shows", () => {
+    renderBoot();
+    expect(document.activeElement).toBe(
+      screen.getByRole("button", { name: DICT.en.hero2.skipBoot }),
+    );
+  });
+
+  it("makes the overlay inert and releases focus once it exits", () => {
+    const { container } = renderBoot();
+    fireEvent.click(screen.getByRole("button", { name: DICT.en.hero2.skipBoot }));
+    const overlay = container.querySelector("[data-boot-overlay]");
+    expect(overlay).toHaveAttribute("inert");
+    expect(document.activeElement).toBe(document.body);
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(container).toBeEmptyDOMElement();
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it("does not steal focus when bypassed", () => {
+    window.sessionStorage.setItem(BOOT_KEY, "1");
+    const outside = document.createElement("button");
+    document.body.appendChild(outside);
+    outside.focus();
+    try {
+      renderBoot();
+      expect(document.activeElement).toBe(outside);
+    } finally {
+      outside.remove();
+    }
+  });
+
   it("still boots when sessionStorage throws", () => {
     const spy = vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
       throw new Error("blocked");
@@ -107,6 +140,42 @@ describe("BootSequence", () => {
     } finally {
       spy.mockRestore();
       setSpy.mockRestore();
+    }
+  });
+});
+
+describe("shouldSkipBoot", () => {
+  afterEach(() => {
+    window.sessionStorage.clear();
+  });
+
+  it("is false when nothing is set", () => {
+    window.sessionStorage.clear();
+    expect(shouldSkipBoot()).toBe(false);
+  });
+
+  it("is true when the session already booted", () => {
+    window.sessionStorage.setItem(BOOT_KEY, "1");
+    expect(shouldSkipBoot()).toBe(true);
+  });
+
+  it("is true under reduced motion", () => {
+    const restore = mockMatchMedia(["prefers-reduced-motion"]);
+    try {
+      expect(shouldSkipBoot()).toBe(true);
+    } finally {
+      restore();
+    }
+  });
+
+  it("is false when sessionStorage throws", () => {
+    const spy = vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new Error("blocked");
+    });
+    try {
+      expect(shouldSkipBoot()).toBe(false);
+    } finally {
+      spy.mockRestore();
     }
   });
 });

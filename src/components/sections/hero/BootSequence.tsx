@@ -18,6 +18,28 @@ function readBooted(): boolean {
   }
 }
 
+/**
+ * True when the boot overlay will not play: the session already booted, or the user prefers
+ * reduced motion. BootSequence uses it for its own bypass; parents use it to initialise the
+ * hero's `ready` flag so content is never left waiting on an overlay that will not run:
+ * `const [booted, setBooted] = useState(shouldSkipBoot);`
+ */
+export function shouldSkipBoot(): boolean {
+  let reduced = false;
+  try {
+    reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  } catch {
+    reduced = false;
+  }
+  return reduced || readBooted();
+}
+
+/** Blur the focused element if it lives inside `root`, so focus falls back to the document. */
+function releaseFocus(root: HTMLElement | null) {
+  const active = document.activeElement;
+  if (root && active instanceof HTMLElement && root.contains(active)) active.blur();
+}
+
 function markBooted() {
   try {
     window.sessionStorage.setItem(BOOT_STORAGE_KEY, "1");
@@ -32,16 +54,19 @@ type Phase = "run" | "exit" | "gone";
 /**
  * Fixed overlay that plays a short system-initialisation log once per session.
  * It never gates content: the page underneath is fully rendered, the log is aria-hidden,
- * and only the Skip button is exposed. Renders null (and reports done) when the session
+ * and only the Skip button is exposed. Focus moves to Skip on mount so keyboard users do
+ * not tab into the covered page; on exit the overlay turns inert and releases focus. Renders null (and reports done) when the session
  * already booted or the user prefers reduced motion.
  */
 export function BootSequence({ onDone }: BootSequenceProps) {
   const { t } = useLang();
   const reduced = usePrefersReducedMotion();
-  const [bypass] = useState(() => reduced || readBooted());
+  const [bypass] = useState(shouldSkipBoot);
   const [phase, setPhase] = useState<Phase>(bypass ? "gone" : "run");
   const [shown, setShown] = useState(0);
   const doneRef = useRef(false);
+  const overlayRef = useRef<HTMLDivElement>(null);
+  const skipRef = useRef<HTMLButtonElement>(null);
   const onDoneRef = useRef(onDone);
 
   useEffect(() => {
@@ -58,6 +83,7 @@ export function BootSequence({ onDone }: BootSequenceProps) {
   const leave = useCallback(() => {
     if (doneRef.current) return;
     markBooted();
+    releaseFocus(overlayRef.current);
     reportDone();
     setPhase("exit");
   }, [reportDone]);
@@ -69,6 +95,11 @@ export function BootSequence({ onDone }: BootSequenceProps) {
   useEffect(() => {
     if (bypass) reportDone();
   }, [bypass, reportDone]);
+
+  // Keep keyboard and screen-reader users on the overlay while it covers the page.
+  useEffect(() => {
+    if (running) skipRef.current?.focus();
+  }, [running]);
 
   // Progressive reveal + automatic finish.
   useEffect(() => {
@@ -99,6 +130,7 @@ export function BootSequence({ onDone }: BootSequenceProps) {
   useEffect(() => {
     if (reduced && running) {
       markBooted();
+      releaseFocus(overlayRef.current);
       reportDone();
       setPhase("gone");
     }
@@ -111,7 +143,9 @@ export function BootSequence({ onDone }: BootSequenceProps) {
 
   return (
     <div
+      ref={overlayRef}
       data-boot-overlay
+      inert={exiting}
       className={`fixed inset-0 z-[100] flex flex-col bg-ink text-surface transition-opacity duration-[450ms] ease-out dark:bg-surface dark:text-ink ${
         exiting ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
@@ -168,6 +202,7 @@ export function BootSequence({ onDone }: BootSequenceProps) {
           ESC
         </span>
         <button
+          ref={skipRef}
           type="button"
           onClick={leave}
           className="focus-ring border-2 border-current px-5 py-2.5 font-mono text-xs uppercase tracking-[0.2em] transition-transform active:translate-x-0.5 active:translate-y-0.5"

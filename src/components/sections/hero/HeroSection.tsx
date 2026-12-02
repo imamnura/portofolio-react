@@ -13,8 +13,15 @@ import { StatusPanel } from "./StatusPanel";
 
 type HeroSectionProps = {
   /**
-   * False while the boot overlay is playing. Secondary elements wait for it, and the
-   * headline replays its reveal when it flips to true. The headline itself is never hidden.
+   * False while the boot overlay is playing; defaults to true. Secondary elements (strip,
+   * core, intro, CTAs, status) stay at opacity 0 until it is true, and the headline replays its
+   * reveal when it flips. The headline itself is never hidden.
+   *
+   * Contract: a parent that passes `ready` must initialise it with `shouldSkipBoot()` (from
+   * ./BootSequence) and set it true in BootSequence's `onDone`, e.g.
+   * `const [booted, setBooted] = useState(shouldSkipBoot);`
+   * `<BootSequence onDone={() => setBooted(true)} /> <HeroSection ready={booted} />`.
+   * Never pass false without a mounted BootSequence, or the content stays hidden.
    */
   ready?: boolean;
   /** Live 3D core (Task 9 lazy IntelligenceCore), mounted over the static CoreFallback. */
@@ -221,7 +228,7 @@ export function HeroSection({ ready = true, core }: HeroSectionProps) {
             {t.hero2.scrollHint}
           </a>
           <span aria-hidden="true" className="hidden md:inline">
-            REV 26.12 / LINK STABLE
+            GRID 01 / SIGNAL
           </span>
           <span aria-hidden="true" className="hidden sm:inline">
             {"06°12'S / 106°50'E"}
