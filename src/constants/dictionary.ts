@@ -202,6 +202,8 @@ export const DICT = {
       location: "Lokasi",
       certHint: "Klik untuk melihat detail sertifikat",
       dossier: "Berkas operator",
+      gpaLabel: "IPK",
+      specializationTags: ["React / Next.js", "Performa UI", "Aksesibilitas", "SEO"],
     },
     arsenal2: {
       categories: {
@@ -444,6 +446,8 @@ export const DICT = {
       location: "Location",
       certHint: "Click to view certification details",
       dossier: "Operator file",
+      gpaLabel: "GPA",
+      specializationTags: ["React / Next.js", "UI Performance", "Accessibility", "SEO"],
     },
     arsenal2: {
       categories: {

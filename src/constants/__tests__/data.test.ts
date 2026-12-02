@@ -185,3 +185,17 @@ describe("DATA Bluebird & career content", () => {
     expect(text).not.toContain("delete before publishing");
   });
 });
+
+describe("DATA.education", () => {
+  it("holds the UNIKOM facts", () => {
+    expect(DATA.education).toEqual({
+      school: "Universitas Komputer Indonesia (UNIKOM)",
+      location: "Bandung, ID",
+      start: "2012-08",
+      end: "2017-04",
+      gpa: 3.29,
+      gpaScale: 4,
+      degree: { id: "S1 Teknik Informatika", en: "BS in Informatics" },
+    });
+  });
+});

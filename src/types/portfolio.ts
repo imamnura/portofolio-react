@@ -73,10 +73,23 @@ export type Certification = {
 
 export type SkillsMap = Record<string, string[]>;
 
+export type Education = {
+  school: string;
+  location: string;
+  /** "YYYY-MM" */
+  start: string;
+  /** "YYYY-MM" */
+  end: string;
+  gpa: number;
+  gpaScale: number;
+  degree: Localized<string>;
+};
+
 export type SiteData = {
   profile: Profile;
   skills: SkillsMap;
   experiences: Experience[];
   projects: Project[];
   certifications: Certification[];
+  education: Education;
 };

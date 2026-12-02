@@ -51,11 +51,11 @@ describe("OperatorSection", () => {
 
   it("shows current role, company, education and location", () => {
     wrap(<OperatorSection />);
-    const current = DATA.experiences[0];
+    const current = DATA.experiences.find((e) => e.current) ?? DATA.experiences[0];
     expect(screen.getByText(current.role)).toBeInTheDocument();
     expect(screen.getByText(current.company)).toBeInTheDocument();
     expect(screen.getByText(/UNIKOM/)).toBeInTheDocument();
-    expect(screen.getAllByText(new RegExp(DATA.profile.location)).length).toBeGreaterThan(0);
+    expect(screen.getByText(DATA.profile.location)).toBeInTheDocument();
   });
 
   it("switches the summary with the language", async () => {
@@ -70,6 +70,31 @@ describe("OperatorSection", () => {
     await user.click(screen.getByRole("button", { name: "switch-id" }));
     expect(screen.getByText(DATA.profile.summary.id)).toBeInTheDocument();
     expect(screen.queryByText(DATA.profile.summary.en)).not.toBeInTheDocument();
+  });
+
+  it("EN view: English dates, GPA label, no Indonesian-only strings", () => {
+    wrap(<OperatorSection />);
+    expect(screen.getByText(/Aug 2012 - Apr 2017/)).toBeInTheDocument();
+    expect(screen.getByText(/GPA 3\.29 \/ 4\.00/)).toBeInTheDocument();
+    expect(screen.getByText(DATA.education.degree.en)).toBeInTheDocument();
+    expect(screen.queryByText(/IPK|Agu/)).not.toBeInTheDocument();
+    for (const tag of en.operator2.specializationTags) {
+      expect(screen.getByText(tag)).toBeInTheDocument();
+    }
+  });
+
+  it("ID view: IPK label, Indonesian month, localized tags", () => {
+    render(
+      <LangProvider initial="id">
+        <OperatorSection />
+      </LangProvider>,
+    );
+    expect(screen.getByText(/Agu 2012 - Apr 2017/)).toBeInTheDocument();
+    expect(screen.getByText(/IPK 3\.29 \/ 4\.00/)).toBeInTheDocument();
+    expect(screen.getByText(DATA.education.degree.id)).toBeInTheDocument();
+    for (const tag of DICT.id.operator2.specializationTags) {
+      expect(screen.getByText(tag)).toBeInTheDocument();
+    }
   });
 
   it("renders every certification as a button that calls openCert", async () => {

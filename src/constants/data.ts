@@ -533,6 +533,15 @@ export const DATA: SiteData = {
       ],
     },
   ],
+  education: {
+    school: "Universitas Komputer Indonesia (UNIKOM)",
+    location: "Bandung, ID",
+    start: "2012-08",
+    end: "2017-04",
+    gpa: 3.29,
+    gpaScale: 4,
+    degree: { id: "S1 Teknik Informatika", en: "BS in Informatics" },
+  },
   certifications: [
     {
       title: "Ai For React Developers",
