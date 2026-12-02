@@ -1,5 +1,26 @@
 import type { Lang } from "../constants/dictionary";
 
+export type Localized<T> = Record<Lang, T>;
+
+export type SubMission = {
+  id: string;
+  title: string;
+  summary: Localized<string>;
+  highlights: Localized<string[]>;
+  stack: string[];
+  scale: Localized<string>;
+  url?: string;
+};
+
+export type Metric = {
+  id: string;
+  label: Localized<string>;
+  context?: Localized<string>;
+} & (
+  | { kind: "counter"; value: number; prefix?: string; suffix?: string }
+  | { kind: "text"; text: string }
+);
+
 export type Profile = {
   name: string;
   location: string;
@@ -13,6 +34,8 @@ export type Profile = {
   website: string;
   cvUrl: string;
   summary: Record<Lang, string>;
+  /** Career start as "YYYY-MM", used to derive years of experience */
+  careerStart: string;
 };
 
 export type Experience = {
@@ -23,6 +46,11 @@ export type Experience = {
   periodEn: string;
   highlightsId: string[];
   highlightsEn: string[];
+  id?: string;
+  current?: boolean;
+  summary?: Localized<string>;
+  stack?: string[];
+  missions?: SubMission[];
 };
 
 export type Project = {

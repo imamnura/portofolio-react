@@ -122,3 +122,66 @@ describe("DATA.certifications", () => {
     });
   });
 });
+
+describe("DATA Bluebird & career content", () => {
+  const bluebird = DATA.experiences[0];
+  const bilingual = (v: { id: unknown; en: unknown }) => {
+    expect(v.id).toBeTruthy();
+    expect(v.en).toBeTruthy();
+  };
+
+  it("lists Bluebird Group first and current", () => {
+    expect(bluebird.company).toBe("Bluebird Group");
+    expect(bluebird.current).toBe(true);
+    expect(bluebird.periodEn).toBe("Jan 2026 - Present");
+    expect(bluebird.periodId).toBe("Jan 2026 - Sekarang");
+  });
+
+  it("has the six missions in order", () => {
+    expect(bluebird.missions?.map((m) => m.id)).toEqual([
+      "area-management",
+      "iam-rbac",
+      "reservation-web",
+      "finance",
+      "personalia",
+      "automate-deploy",
+    ]);
+  });
+
+  it("every mission is fully bilingual", () => {
+    for (const m of bluebird.missions ?? []) {
+      expect(m.title).toBeTruthy();
+      bilingual(m.summary);
+      expect(m.highlights.id.length).toBeGreaterThan(0);
+      expect(m.highlights.en.length).toBeGreaterThan(0);
+      bilingual(m.scale);
+      expect(m.stack.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("links the reservation mission", () => {
+    const m = bluebird.missions?.find((x) => x.id === "reservation-web");
+    expect(m?.url).toBe("https://reservation.bluebirdgroup.com/id/car-rental");
+  });
+
+  it("ends Telkom in Oct 2025 and not current", () => {
+    const telkom = DATA.experiences.find((e) => e.company === "Telkom Indonesia");
+    expect(telkom?.periodEn).toBe("Nov 2020 - Oct 2025");
+    expect(telkom?.periodId).toBe("Nov 2020 - Okt 2025");
+    expect(telkom?.current).not.toBe(true);
+  });
+
+  it("sets careerStart", () => {
+    expect(DATA.profile.careerStart).toBe("2019-01");
+  });
+
+  it("adds Security & Auth skills", () => {
+    expect(DATA.skills["Security & Auth"]).toEqual(["OAuth 2.0 / OIDC (PKCE)", "RBAC"]);
+  });
+
+  it("never contains the draft note", () => {
+    const text = JSON.stringify(DATA).toLowerCase();
+    expect(text).not.toContain("hapus sebelum dipublikasikan");
+    expect(text).not.toContain("delete before publishing");
+  });
+});
