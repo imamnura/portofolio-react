@@ -1,187 +1,136 @@
 import { AnimatePresence } from "framer-motion";
-import {
-  type FormEvent,
-  lazy,
-  type ReactNode,
-  Suspense,
-  useCallback,
-  useEffect,
-  useState,
-} from "react";
-import { Navigate, Route, Routes, useLocation } from "react-router";
-import { CertificationModal } from "./components/CertificationModal";
-import { ContactModal, type ContactStatus } from "./components/ContactModal";
-import { FloatingWhatsApp } from "./components/FloatingWhatsApp";
-import { Footer } from "./components/Footer";
-import { Navbar, type NavLinkItem } from "./components/Navbar";
-import { PageTransition } from "./components/PageTransition";
-import { ProjectModal } from "./components/ProjectModal";
-import { Sharingan } from "./components/uchiha/Sharingan";
-import { DATA, DICT, type Lang } from "./constants";
-import { PAGE_ORDER, PAGE_PATH } from "./constants/routes";
-import { HomePage } from "./pages/HomePage";
-import type { Certification, Project } from "./types/portfolio";
+import { lazy, Suspense, useState } from "react";
+import { Cursor } from "./components/layout/Cursor";
+import { FloatingWhatsApp } from "./components/layout/FloatingWhatsApp";
+import { Footer } from "./components/layout/Footer";
+import { LegacyHashRedirect } from "./components/layout/LegacyHashRedirect";
+import { Navbar } from "./components/layout/Navbar";
+import { SkipLink } from "./components/layout/SkipLink";
+import { CertificationModal } from "./components/modals/CertificationModal";
+import { ContactModal } from "./components/modals/ContactModal";
+import { ProjectModal } from "./components/modals/ProjectModal";
+import { BootSequence, shouldSkipBoot } from "./components/sections/hero/BootSequence";
+import { HeroSection } from "./components/sections/hero/HeroSection";
+import { IntelligenceCore } from "./components/three/IntelligenceCore";
+import { DATA } from "./constants";
+import { useContactForm } from "./hooks/useContactForm";
+import { LangProvider } from "./hooks/useLang";
+import { useLenis } from "./hooks/useLenis";
+import { ModalsProvider, useModals } from "./hooks/useModals";
+import { usePrefersReducedMotion } from "./hooks/usePrefersReducedMotion";
+import { ThemeProvider } from "./hooks/useTheme";
 
-// Content pages are split out so the home page ships a lighter first bundle.
-const AboutPage = lazy(() => import("./pages/AboutPage").then((m) => ({ default: m.AboutPage })));
-const SkillsPage = lazy(() =>
-  import("./pages/SkillsPage").then((m) => ({ default: m.SkillsPage })),
+// Everything below the hero is split out so the first paint ships only the hero. The imports
+// start on the first render, so the chunks load in parallel with the hero, not on scroll.
+const OperatorSection = lazy(() =>
+  import("./components/sections/operator/OperatorSection").then((m) => ({
+    default: m.OperatorSection,
+  })),
 );
-const ExperiencePage = lazy(() =>
-  import("./pages/ExperiencePage").then((m) => ({ default: m.ExperiencePage })),
+const ArsenalSection = lazy(() =>
+  import("./components/sections/arsenal/ArsenalSection").then((m) => ({
+    default: m.ArsenalSection,
+  })),
 );
-const ProjectsPage = lazy(() =>
-  import("./pages/ProjectsPage").then((m) => ({ default: m.ProjectsPage })),
+const MissionsSection = lazy(() =>
+  import("./components/sections/missions/MissionsSection").then((m) => ({
+    default: m.MissionsSection,
+  })),
+);
+const ArchivesSection = lazy(() =>
+  import("./components/sections/archives/ArchivesSection").then((m) => ({
+    default: m.ArchivesSection,
+  })),
+);
+const RecordsSection = lazy(() =>
+  import("./components/sections/records/RecordsSection").then((m) => ({
+    default: m.RecordsSection,
+  })),
+);
+const ConnectSection = lazy(() =>
+  import("./components/sections/connect/ConnectSection").then((m) => ({
+    default: m.ConnectSection,
+  })),
 );
 
-function PageLoader() {
+/**
+ * Holds the space of the lazy sections until they arrive (one boundary, so they appear together
+ * and anchor targets get their final position at once). Decorative only.
+ */
+function SectionsSkeleton() {
   return (
-    <div className="flex min-h-[60vh] items-center justify-center">
-      <Sharingan spin className="h-20 w-20" />
-    </div>
+    <div
+      aria-hidden="true"
+      data-sections-skeleton
+      className="min-h-[200svh] border-t-2 border-ink bg-surface bg-grid"
+    />
+  );
+}
+
+function Modals() {
+  const { project, cert, contactOpen, closeAll } = useModals();
+  const contact = useContactForm(closeAll);
+
+  return (
+    <AnimatePresence>
+      {project ? <ProjectModal key="project" project={project} onClose={closeAll} /> : null}
+      {cert ? <CertificationModal key="cert" cert={cert} onClose={closeAll} /> : null}
+      {contactOpen ? (
+        <ContactModal
+          key="contact"
+          contactStatus={contact.status}
+          onSubmit={contact.submit}
+          onClose={() => {
+            if (contact.status === "submitting") return;
+            contact.dismiss();
+            closeAll();
+          }}
+        />
+      ) : null}
+    </AnimatePresence>
+  );
+}
+
+function Page() {
+  const [booted, setBooted] = useState(shouldSkipBoot);
+  const reduced = usePrefersReducedMotion();
+  const { project, cert, contactOpen } = useModals();
+  // Dialogs lock body scroll themselves; Lenis is paused meanwhile so the two never fight.
+  useLenis(!reduced && !project && !cert && !contactOpen);
+
+  return (
+    <>
+      <SkipLink />
+      <BootSequence onDone={() => setBooted(true)} />
+      <Cursor />
+      <Navbar />
+      <main id="main" tabIndex={-1}>
+        <HeroSection ready={booted} core={<IntelligenceCore />} />
+        <Suspense fallback={<SectionsSkeleton />}>
+          <OperatorSection />
+          <ArsenalSection />
+          <MissionsSection />
+          <ArchivesSection />
+          <RecordsSection />
+          <ConnectSection />
+        </Suspense>
+      </main>
+      <Footer />
+      <FloatingWhatsApp waNumber={DATA.profile.wa} />
+      <LegacyHashRedirect />
+      <Modals />
+    </>
   );
 }
 
 export default function App() {
-  const location = useLocation();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [lang, setLang] = useState<Lang>("id");
-  const [isDark, setIsDark] = useState(false);
-
-  const [selectedCert, setSelectedCert] = useState<Certification | null>(null);
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  const [isContactModalOpen, setIsContactModalOpen] = useState(false);
-  const [contactStatus, setContactStatus] = useState<ContactStatus>("idle");
-
-  const t = DICT[lang];
-
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", isDark);
-  }, [isDark]);
-
-  useEffect(() => {
-    document.documentElement.lang = lang === "id" ? "id" : "en";
-  }, [lang]);
-
-  const handleContactSubmit = useCallback((e: FormEvent) => {
-    e.preventDefault();
-    setContactStatus("submitting");
-    window.setTimeout(() => {
-      setContactStatus("success");
-      window.setTimeout(() => {
-        setIsContactModalOpen(false);
-        window.setTimeout(() => setContactStatus("idle"), 300);
-      }, 3000);
-    }, 1500);
-  }, []);
-
-  const navLinks: NavLinkItem[] = PAGE_ORDER.map((id) => ({ id, name: t.nav[id] }));
-
-  const page = (content: ReactNode) => (
-    <PageTransition>
-      <Suspense fallback={<PageLoader />}>{content}</Suspense>
-    </PageTransition>
-  );
-
   return (
-    <div className="min-h-screen bg-paper font-body text-ink transition-colors duration-300">
-      <Navbar
-        mobileMenuOpen={mobileMenuOpen}
-        setMobileMenuOpen={setMobileMenuOpen}
-        lang={lang}
-        setLang={setLang}
-        isDark={isDark}
-        setIsDark={setIsDark}
-        navLinks={navLinks}
-        t={t}
-        onOpenContact={() => setIsContactModalOpen(true)}
-      />
-
-      <main>
-        <AnimatePresence mode="wait">
-          <Routes location={location} key={location.pathname}>
-            <Route
-              path="/"
-              element={page(<HomePage profile={DATA.profile} t={t} navLinks={navLinks} />)}
-            />
-            <Route
-              path={PAGE_PATH.about}
-              element={page(
-                <AboutPage
-                  profile={DATA.profile}
-                  certifications={DATA.certifications}
-                  lang={lang}
-                  t={t}
-                  onSelectCert={setSelectedCert}
-                />,
-              )}
-            />
-            <Route
-              path={PAGE_PATH.skills}
-              element={page(<SkillsPage skills={DATA.skills} t={t} />)}
-            />
-            <Route
-              path={PAGE_PATH.experience}
-              element={page(<ExperiencePage experiences={DATA.experiences} lang={lang} t={t} />)}
-            />
-            <Route
-              path={PAGE_PATH.projects}
-              element={page(
-                <ProjectsPage
-                  profile={DATA.profile}
-                  projects={DATA.projects}
-                  lang={lang}
-                  isDark={isDark}
-                  t={t}
-                  onSelectProject={setSelectedProject}
-                />,
-              )}
-            />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </AnimatePresence>
-      </main>
-
-      <Footer profile={DATA.profile} t={t} navLinks={navLinks} />
-      <FloatingWhatsApp waNumber={DATA.profile.wa} />
-
-      <AnimatePresence>
-        {selectedProject && (
-          <ProjectModal
-            key={selectedProject.title}
-            project={selectedProject}
-            onClose={() => setSelectedProject(null)}
-            lang={lang}
-            t={t}
-          />
-        )}
-      </AnimatePresence>
-
-      <AnimatePresence>
-        {selectedCert && (
-          <CertificationModal
-            key={selectedCert.title}
-            cert={selectedCert}
-            onClose={() => setSelectedCert(null)}
-            lang={lang}
-            t={t}
-          />
-        )}
-      </AnimatePresence>
-
-      <AnimatePresence>
-        {isContactModalOpen && (
-          <ContactModal
-            key="contact"
-            onClose={() => {
-              if (contactStatus !== "submitting") setIsContactModalOpen(false);
-            }}
-            t={t}
-            contactStatus={contactStatus}
-            onSubmit={handleContactSubmit}
-          />
-        )}
-      </AnimatePresence>
-    </div>
+    <LangProvider>
+      <ThemeProvider>
+        <ModalsProvider>
+          <Page />
+        </ModalsProvider>
+      </ThemeProvider>
+    </LangProvider>
   );
 }

@@ -1,5 +1,5 @@
 import { act, renderHook } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useActiveSection } from "../useActiveSection";
 
 let callback: IntersectionObserverCallback = () => {};
@@ -42,5 +42,61 @@ describe("useActiveSection", () => {
       ),
     );
     expect(result.current).toBe("missions");
+  });
+
+  it("observes sections that mount after the hook (lazy-loaded sections)", async () => {
+    const observed: Element[] = [];
+    class TrackingIO {
+      constructor(cb: IntersectionObserverCallback) {
+        callback = cb;
+      }
+      observe(el: Element) {
+        observed.push(el);
+      }
+      unobserve() {}
+      disconnect() {}
+      takeRecords() {
+        return [];
+      }
+    }
+    window.IntersectionObserver = TrackingIO as unknown as typeof IntersectionObserver;
+    const { result } = renderHook(() => useActiveSection(["operator", "missions", "archives"]));
+    expect(observed.map((el) => el.id)).toEqual(["operator", "missions"]);
+
+    const late = document.createElement("section");
+    late.id = "archives";
+    await act(async () => {
+      document.body.appendChild(late);
+      // MutationObserver callbacks run as microtasks.
+      await Promise.resolve();
+    });
+    expect(observed.map((el) => el.id)).toEqual(["operator", "missions", "archives"]);
+
+    act(() =>
+      callback(
+        [{ isIntersecting: true, target: late } as unknown as IntersectionObserverEntry],
+        {} as IntersectionObserver,
+      ),
+    );
+    expect(result.current).toBe("archives");
+  });
+
+  it("disconnects both observers on unmount", () => {
+    const disconnect = vi.fn();
+    class DisconnectIO {
+      observe() {}
+      unobserve() {}
+      disconnect = disconnect;
+      takeRecords() {
+        return [];
+      }
+    }
+    window.IntersectionObserver = DisconnectIO as unknown as typeof IntersectionObserver;
+    const moDisconnect = vi.spyOn(MutationObserver.prototype, "disconnect");
+    const { unmount } = renderHook(() => useActiveSection(["operator"]));
+    unmount();
+    expect(disconnect).toHaveBeenCalled();
+    expect(moDisconnect).toHaveBeenCalled();
+    moDisconnect.mockRestore();
   });
 });

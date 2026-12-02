@@ -32,6 +32,73 @@ describe("LegacyHashRedirect", () => {
     expect(scrollSpy).toHaveBeenCalledTimes(1);
   });
 
+  it("waits for a lazily mounted target section, then scrolls once", async () => {
+    document.body.innerHTML = "";
+    window.location.hash = "#/skills";
+    const { unmount } = render(<LegacyHashRedirect />);
+    expect(window.location.hash).toBe("#arsenal");
+
+    const late = document.createElement("section");
+    late.id = "arsenal";
+    const lateSpy = vi.fn<(arg?: boolean | ScrollIntoViewOptions) => void>();
+    late.scrollIntoView = lateSpy;
+    await act(async () => {
+      document.body.appendChild(late);
+      await Promise.resolve();
+    });
+    expect(lateSpy).toHaveBeenCalledTimes(1);
+
+    // Later DOM changes do not scroll again.
+    await act(async () => {
+      document.body.appendChild(document.createElement("div"));
+      await Promise.resolve();
+    });
+    expect(lateSpy).toHaveBeenCalledTimes(1);
+    unmount();
+  });
+
+  it("scrolls to a plain section hash on first load once the section exists", async () => {
+    document.body.innerHTML = "";
+    window.location.hash = "#records";
+    render(<LegacyHashRedirect />);
+    const late = document.createElement("section");
+    late.id = "records";
+    const lateSpy = vi.fn<(arg?: boolean | ScrollIntoViewOptions) => void>();
+    late.scrollIntoView = lateSpy;
+    await act(async () => {
+      document.body.appendChild(late);
+      await Promise.resolve();
+    });
+    expect(window.location.hash).toBe("#records");
+    expect(lateSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not re-scroll on a plain in-page hashchange", () => {
+    render(<LegacyHashRedirect />);
+    act(() => {
+      window.location.hash = "#archives";
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+    });
+    expect(scrollSpy).not.toHaveBeenCalled();
+  });
+
+  it("stops waiting on unmount", async () => {
+    document.body.innerHTML = "";
+    window.location.hash = "#/experience";
+    const moDisconnect = vi.spyOn(MutationObserver.prototype, "disconnect");
+    const { unmount } = render(<LegacyHashRedirect />);
+    unmount();
+    expect(moDisconnect).toHaveBeenCalled();
+    moDisconnect.mockRestore();
+    const late = document.createElement("section");
+    late.id = "missions";
+    const lateSpy = vi.fn<(arg?: boolean | ScrollIntoViewOptions) => void>();
+    late.scrollIntoView = lateSpy;
+    document.body.appendChild(late);
+    await Promise.resolve();
+    expect(lateSpy).not.toHaveBeenCalled();
+  });
+
   it("ignores unknown hashes", () => {
     window.location.hash = "#/nope";
     render(<LegacyHashRedirect />);

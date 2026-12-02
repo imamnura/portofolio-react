@@ -34,3 +34,8 @@ if (!window.matchMedia) {
 }
 
 window.scrollTo = () => {};
+
+// jsdom has no layout, so it does not implement scrollIntoView.
+if (!Element.prototype.scrollIntoView) {
+  Element.prototype.scrollIntoView = () => {};
+}
