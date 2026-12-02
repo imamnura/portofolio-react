@@ -7,19 +7,7 @@ describe("DICT", () => {
     expect(DICT).toHaveProperty("en");
   });
 
-  const topLevelKeys = [
-    "nav",
-    "hero",
-    "about",
-    "skills",
-    "experience",
-    "projects",
-    "github",
-    "eduCert",
-    "footer",
-    "contactModal",
-    "a11y",
-  ];
+  const topLevelKeys = ["footer", "contactModal", "a11y"];
 
   topLevelKeys.forEach((key) => {
     it(`both languages have '${key}' section`, () => {
@@ -28,35 +16,50 @@ describe("DICT", () => {
     });
   });
 
-  it("nav section has all required keys in both languages", () => {
-    const navKeys = ["about", "skills", "experience", "projects", "contact"];
-    navKeys.forEach((key) => {
-      expect(DICT.id.nav).toHaveProperty(key);
-      expect(DICT.en.nav).toHaveProperty(key);
-    });
-  });
-
-  it("hero section has all required keys in both languages", () => {
-    const heroKeys = ["available", "greeting", "role", "viewExp", "downloadCV", "linkedin"];
-    heroKeys.forEach((key) => {
-      expect(DICT.id.hero).toHaveProperty(key);
-      expect(DICT.en.hero).toHaveProperty(key);
-    });
+  it("drops the legacy Uchiha-era groups", () => {
+    const legacy = [
+      "nav",
+      "hero",
+      "home",
+      "itachi",
+      "pages",
+      "about",
+      "skills",
+      "experience",
+      "projects",
+      "github",
+      "eduCert",
+    ];
+    for (const key of legacy) {
+      expect(DICT.id).not.toHaveProperty(key);
+      expect(DICT.en).not.toHaveProperty(key);
+    }
   });
 
   it("a11y section has all required accessibility keys in both languages", () => {
     const a11yKeys = [
-      "home",
       "githubProfile",
       "sendEmail",
       "closeModal",
       "previousImage",
       "nextImage",
+      "goToSlide",
+      "slideOf",
+      "mainNav",
+      "whatsappContact",
+      "githubContributionChart",
     ];
     a11yKeys.forEach((key) => {
       expect(DICT.id.a11y).toHaveProperty(key);
       expect(DICT.en.a11y).toHaveProperty(key);
     });
+  });
+
+  it("contains no Uchiha theme copy", () => {
+    const text = JSON.stringify(DICT);
+    for (const word of ["Sharingan", "Itachi", "Uchiha", "chakra", "Naruto", "jutsu"]) {
+      expect(text).not.toContain(word);
+    }
   });
 
   describe("agentic frontier keys", () => {

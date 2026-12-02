@@ -87,7 +87,6 @@ describe("ProjectModal — content", () => {
     expect(within(dialog).queryAllByRole("link")).toHaveLength(0);
     expect(dialog.querySelector('a[href="#"]')).toBeNull();
     expect(screen.queryByText(DICT.en.archives2.live)).not.toBeInTheDocument();
-    expect(screen.queryByText(DICT.en.projects.liveDemo)).not.toBeInTheDocument();
   });
 });
 

@@ -8,9 +8,9 @@ const wrapper = ({ children }: { children: ReactNode }) => <LangProvider>{childr
 describe("useLang", () => {
   it("switches dictionary and html lang", () => {
     const { result } = renderHook(() => useLang(), { wrapper });
-    expect(result.current.t.nav.about).toBe("Tentang");
+    expect(result.current.t.nav2.arsenal).toBe("Persenjataan");
     act(() => result.current.setLang("en"));
-    expect(result.current.t.nav.about).toBe("About");
+    expect(result.current.t.nav2.arsenal).toBe("Arsenal");
     expect(document.documentElement.lang).toBe("en");
   });
 
