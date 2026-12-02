@@ -1,0 +1,46 @@
+import { DATA } from "../../../constants";
+import { useLang } from "../../../hooks/useLang";
+import { Reveal } from "../../ui/Reveal";
+import { SectionShell } from "../../ui/SectionShell";
+import { MissionCard } from "./MissionCard";
+
+const EXPERIENCES = DATA.experiences;
+
+/** Decorative mission code derived from position: oldest is M-01, newest the highest. */
+function missionCode(index: number) {
+  return `M-${String(EXPERIENCES.length - index).padStart(2, "0")}`;
+}
+
+export function MissionsSection() {
+  const { t } = useLang();
+  const s = t.sections.missions;
+  return (
+    <SectionShell id="missions" code={s.code} title={s.title} subtitle={s.subtitle}>
+      <div className="relative">
+        <span aria-hidden="true" className="absolute top-0 bottom-0 left-4 w-1 bg-ink md:left-8" />
+        <ol>
+          {EXPERIENCES.map((exp, i) => {
+            const code = missionCode(i);
+            return (
+              <li key={exp.id ?? exp.company} className="relative pb-12 pl-12 last:pb-0 md:pl-24">
+                <span
+                  aria-hidden="true"
+                  className={`absolute top-6 left-1.5 h-6 w-6 border-thick md:left-5.5 ${exp.current ? "bg-signal" : "bg-accent"}`}
+                />
+                <span
+                  aria-hidden="true"
+                  className="absolute top-14 left-0 hidden font-display text-2xl font-bold leading-none text-ink [writing-mode:vertical-rl] md:block md:left-12"
+                >
+                  {code}
+                </span>
+                <Reveal>
+                  <MissionCard experience={exp} code={code} />
+                </Reveal>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    </SectionShell>
+  );
+}
