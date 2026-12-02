@@ -3,22 +3,40 @@ import { describe, expect, it } from "vitest";
 import { SplitText } from "../SplitText";
 
 describe("SplitText", () => {
-  it("exposes the full text once via aria-label", () => {
+  it("exposes the full text once as a heading name", () => {
     render(<SplitText text="I ORCHESTRATE" as="h1" />);
-    expect(screen.getByLabelText("I ORCHESTRATE")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "I ORCHESTRATE" })).toBeInTheDocument();
   });
 
-  it("hides each word span from assistive tech", () => {
-    render(<SplitText text="I ORCHESTRATE" />);
-    const wrapper = screen.getByLabelText("I ORCHESTRATE");
-    const tokens = wrapper.querySelectorAll("[aria-hidden='true']");
-    expect(tokens.length).toBeGreaterThanOrEqual(2);
-    expect(wrapper.textContent).toContain("ORCHESTRATE");
+  it("exposes accessible text exactly once for as=p", () => {
+    const { container } = render(<SplitText text="I ORCHESTRATE" as="p" />);
+    expect(screen.getAllByText("I ORCHESTRATE")).toHaveLength(1);
+    expect(container.querySelector("p")).toContainElement(screen.getByText("I ORCHESTRATE"));
   });
 
-  it("splits by char when requested", () => {
-    render(<SplitText text="AB" by="char" />);
-    const wrapper = screen.getByLabelText("AB");
-    expect(wrapper.querySelectorAll("[aria-hidden='true']").length).toBe(2);
+  it("exposes accessible text exactly once for as=span", () => {
+    render(<SplitText text="I ORCHESTRATE" as="span" />);
+    expect(screen.getAllByText("I ORCHESTRATE")).toHaveLength(1);
+  });
+
+  it("hides the visual token layer from assistive tech", () => {
+    const { container } = render(<SplitText text="I ORCHESTRATE" />);
+    const hidden = container.querySelector("[aria-hidden='true']");
+    expect(hidden).not.toBeNull();
+    expect(hidden?.textContent).toBe("I ORCHESTRATE");
+  });
+
+  it("separates words with a real space and skips empty tokens", () => {
+    const { container } = render(<SplitText text="I  ORCHESTRATE  NOW" />);
+    const hidden = container.querySelector("[aria-hidden='true']") as HTMLElement;
+    expect(hidden.textContent).toBe("I ORCHESTRATE NOW");
+    expect(hidden.querySelectorAll(":scope > span")).toHaveLength(3);
+  });
+
+  it("keeps spaces as non-collapsing characters when splitting by char", () => {
+    const { container } = render(<SplitText text="A B" by="char" />);
+    const hidden = container.querySelector("[aria-hidden='true']") as HTMLElement;
+    expect(hidden.querySelectorAll(":scope > span")).toHaveLength(3);
+    expect(hidden.textContent).toBe("A B");
   });
 });

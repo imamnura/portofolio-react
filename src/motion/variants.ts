@@ -1,5 +1,7 @@
 import { EASE_OUT } from "./easing";
 
+export { EASE_OUT } from "./easing";
+
 export const fadeUp = {
   hidden: { opacity: 0, y: 24 },
   show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE_OUT } },

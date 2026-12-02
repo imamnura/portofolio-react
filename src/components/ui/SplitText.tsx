@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { Fragment } from "react";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 import { maskReveal } from "../../motion/variants";
 
@@ -19,36 +20,39 @@ export function SplitText({
 }: SplitTextProps) {
   const reduced = usePrefersReducedMotion();
   const Tag = as;
-  const tokens = by === "word" ? text.split(" ") : Array.from(text);
+  const tokens = by === "word" ? text.split(/\s+/).filter(Boolean) : Array.from(text);
 
   return (
-    <Tag aria-label={text} className={className}>
-      {tokens.map((token, i) => {
-        const key = `${i}-${token}`;
-        const space = by === "word" && i < tokens.length - 1 ? " " : "";
-        const label = token === " " ? " " : token;
-        return (
-          <span key={key} aria-hidden="true" className="inline-block overflow-hidden align-bottom">
-            {reduced ? (
-              <span className="inline-block">
-                {label}
-                {space}
+    <Tag className={className}>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">
+        {tokens.map((token, i) => {
+          const key = `${i}-${token}`;
+          // Char mode keeps spaces as non-collapsing characters; word mode uses real spaces.
+          const label = token === " " ? " " : token;
+          return (
+            <Fragment key={key}>
+              {by === "word" && i > 0 ? " " : null}
+              {/* Vertical padding offset by negative margin so overflow-hidden does not clip descenders. */}
+              <span className="inline-block overflow-hidden py-[0.12em] -my-[0.12em] align-bottom">
+                {reduced ? (
+                  <span className="inline-block">{label}</span>
+                ) : (
+                  <motion.span
+                    className="inline-block"
+                    variants={maskReveal}
+                    initial="hidden"
+                    animate="show"
+                    transition={{ ...maskReveal.show.transition, delay: delay + i * 0.05 }}
+                  >
+                    {label}
+                  </motion.span>
+                )}
               </span>
-            ) : (
-              <motion.span
-                className="inline-block"
-                variants={maskReveal}
-                initial="hidden"
-                animate="show"
-                transition={{ ...maskReveal.show.transition, delay: delay + i * 0.05 }}
-              >
-                {label}
-                {space}
-              </motion.span>
-            )}
-          </span>
-        );
-      })}
+            </Fragment>
+          );
+        })}
+      </span>
     </Tag>
   );
 }

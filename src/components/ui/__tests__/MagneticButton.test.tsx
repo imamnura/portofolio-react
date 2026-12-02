@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { mockMatchMedia } from "../../../test/mockMedia";
 import { MagneticButton } from "../MagneticButton";
@@ -37,5 +37,16 @@ describe("MagneticButton", () => {
     restore = mockMatchMedia(["pointer: coarse"]);
     render(<MagneticButton>Touch</MagneticButton>);
     expect(screen.getByRole("button", { name: "Touch" }).style.transform).toBe("");
+  });
+
+  it("translates toward the pointer when enabled (positive control)", async () => {
+    restore = mockMatchMedia([]);
+    render(<MagneticButton>Pull</MagneticButton>);
+    const btn = screen.getByRole("button", { name: "Pull" });
+    btn.getBoundingClientRect = () =>
+      ({ left: 0, top: 0, width: 0, height: 0, right: 0, bottom: 0 }) as DOMRect;
+    fireEvent.pointerMove(btn, { clientX: 100, clientY: 40 });
+    await waitFor(() => expect(btn.style.transform).toMatch(/translate/));
+    expect(btn.style.transform).not.toMatch(/translateX\(0px\)/);
   });
 });
