@@ -248,6 +248,15 @@ export const DICT = {
       copied: "Email disalin",
       cta: "Kirim Pesan",
       links: "Kanal lain",
+      channel: "Kanal komunikasi",
+      status: "Siap terhubung",
+      newTab: "(buka di tab baru)",
+      labels: {
+        linkedin: "LinkedIn",
+        github: "GitHub",
+        website: "Situs web",
+        whatsapp: "WhatsApp",
+      },
     },
   },
   en: {
@@ -496,6 +505,15 @@ export const DICT = {
       copied: "Email copied",
       cta: "Send a Message",
       links: "Other channels",
+      channel: "Communication channel",
+      status: "Ready to connect",
+      newTab: "(opens in a new tab)",
+      labels: {
+        linkedin: "LinkedIn",
+        github: "GitHub",
+        website: "Website",
+        whatsapp: "WhatsApp",
+      },
     },
   },
 } as const;
