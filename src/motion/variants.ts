@@ -11,10 +11,3 @@ export const maskReveal = {
   hidden: { y: "110%", opacity: 0 },
   show: { y: "0%", opacity: 1, transition: { duration: 0.7, ease: EASE_OUT } },
 };
-
-export function stagger(delay = 0.08) {
-  return {
-    hidden: {},
-    show: { transition: { staggerChildren: delay, delayChildren: 0 } },
-  };
-}

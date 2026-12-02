@@ -1,6 +1,6 @@
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
 import { BOOT_STORAGE_KEY } from "../components/sections/hero/BootSequence";
 import { DATA } from "../constants/data";
@@ -20,8 +20,21 @@ vi.mock("lenis", () => ({
 const id = DICT.id;
 const en = DICT.en;
 
-// The first dynamic import of each lazy section is slow under Vitest.
+// findBy waits stay well below the per-test limit so a slow wait reports its own failure.
 const LAZY = { timeout: 5000 };
+
+// Pre-load the lazy section modules so the first renderApp() does not pay the cold import
+// cost inside the test timer.
+beforeAll(async () => {
+  await Promise.all([
+    import("../components/sections/operator/OperatorSection"),
+    import("../components/sections/arsenal/ArsenalSection"),
+    import("../components/sections/missions/MissionsSection"),
+    import("../components/sections/archives/ArchivesSection"),
+    import("../components/sections/records/RecordsSection"),
+    import("../components/sections/connect/ConnectSection"),
+  ]);
+}, 30_000);
 
 const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -44,7 +57,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("App", () => {
+describe("App", { timeout: 15_000 }, () => {
   it("renders without a router: one main landmark, one h1, the hero eagerly", () => {
     render(<App />);
     const mains = document.querySelectorAll("main");

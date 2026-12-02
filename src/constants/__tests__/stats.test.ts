@@ -15,8 +15,22 @@ describe("METRICS", () => {
   });
 
   it("includes the expected static text metrics", () => {
-    const t = texts.map((m) => m.text);
-    for (const v of ["30–40%", ">80%", "15–25 pts"]) expect(t).toContain(v);
+    const en = texts.map((m) => m.text.en);
+    for (const v of ["30–40%", ">80%", "15–25 pts"]) expect(en).toContain(v);
+  });
+
+  it("localizes the Lighthouse points text (poin in Indonesian)", () => {
+    expect(texts.find((m) => m.id === "lighthouse")?.text).toEqual({
+      id: "15–25 poin",
+      en: "15–25 pts",
+    });
+  });
+
+  it("gives every text metric a value in both languages", () => {
+    for (const m of texts) {
+      expect(m.text.id).toBeTruthy();
+      expect(m.text.en).toBeTruthy();
+    }
   });
 
   it("has bilingual labels and unique ids", () => {

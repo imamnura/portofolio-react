@@ -40,17 +40,30 @@ function matches(query: string): boolean {
   }
 }
 
-export function detectEnv(): Env {
+export type DetectOptions = {
+  /**
+   * Evaluate the cheap conditions (reduced motion, coarse pointer + narrow viewport, cores,
+   * memory) first and skip the WebGL probe when they already disable 3D. `webgl` is then
+   * reported as false without a canvas ever being created.
+   */
+  shortCircuit?: boolean;
+};
+
+export function detectEnv({ shortCircuit = false }: DetectOptions = {}): Env {
   if (typeof window === "undefined" || typeof document === "undefined") {
     return { webgl: false, reducedMotion: false, coarsePointer: false, width: 0 };
   }
   const nav = navigator as Navigator & { deviceMemory?: number };
-  return {
-    webgl: hasWebGL(),
+  const env: Env = {
+    webgl: false,
     reducedMotion: matches("(prefers-reduced-motion: reduce)"),
     coarsePointer: matches("(pointer: coarse)"),
     width: window.innerWidth,
     cores: nav.hardwareConcurrency || undefined,
     memory: nav.deviceMemory,
   };
+  // The probe is the expensive part: only run it when nothing cheaper rules 3D out.
+  if (shortCircuit && !canRender3D({ ...env, webgl: true })) return env;
+  env.webgl = hasWebGL();
+  return env;
 }

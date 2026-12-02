@@ -18,7 +18,7 @@ export type Metric = {
   context?: Localized<string>;
 } & (
   | { kind: "counter"; value: number; prefix?: string; suffix?: string }
-  | { kind: "text"; text: string }
+  | { kind: "text"; text: Localized<string> }
 );
 
 export type Profile = {

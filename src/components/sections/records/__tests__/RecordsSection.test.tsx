@@ -47,8 +47,14 @@ describe("RecordsSection (reduced motion)", () => {
     expect(screen.getByText("4,458")).toBeInTheDocument();
     expect(screen.getByText("601")).toBeInTheDocument();
     for (const m of METRICS) {
-      if (m.kind === "text") expect(screen.getByText(m.text)).toBeInTheDocument();
+      if (m.kind === "text") expect(screen.getByText(m.text.en)).toBeInTheDocument();
     }
+  });
+
+  it("localizes text metric values in Indonesian", () => {
+    wrap("id");
+    expect(screen.getByText("15–25 poin")).toBeInTheDocument();
+    expect(screen.queryByText("15–25 pts")).not.toBeInTheDocument();
   });
 
   it("reads label, value, context in order for each tile without progress bars", () => {

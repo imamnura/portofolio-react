@@ -23,7 +23,7 @@ export function MetricTile({ metric, className = "" }: MetricTileProps) {
             {metric.kind === "counter" ? (
               <Counter value={metric.value} prefix={metric.prefix} suffix={metric.suffix} />
             ) : (
-              metric.text
+              metric.text[lang]
             )}
           </span>
           <span aria-hidden="true" className="mb-3 block h-1 w-12 bg-accent" />

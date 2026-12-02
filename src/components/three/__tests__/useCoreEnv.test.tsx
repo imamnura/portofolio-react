@@ -110,6 +110,14 @@ describe("useCoreEnv", () => {
     expect(listeners).toHaveLength(0);
   });
 
+  it("never probes WebGL when reduced motion already disables 3D", () => {
+    installCapableDevice();
+    reduced = true;
+    const { result } = renderHook(() => useCoreEnv());
+    expect(result.current.enabled).toBe(false);
+    expect(HTMLCanvasElement.prototype.getContext).not.toHaveBeenCalled();
+  });
+
   it("does not throw when matchMedia is unavailable", () => {
     installCapableDevice();
     window.matchMedia = (() => {

@@ -43,7 +43,7 @@ export const METRICS: Metric[] = [
   {
     id: "billing-time",
     kind: "text",
-    text: "30–40%",
+    text: { id: "30–40%", en: "30–40%" },
     label: { id: "Waktu pemrosesan tagihan berkurang", en: "Billing processing time reduced" },
     context: {
       id: "Tagihan & pembayaran, Telkom Indonesia",
@@ -53,7 +53,7 @@ export const METRICS: Metric[] = [
   {
     id: "ui-defects",
     kind: "text",
-    text: ">80%",
+    text: { id: ">80%", en: ">80%" },
     label: { id: "Cacat UI berkurang", en: "UI defects reduced" },
     context: {
       id: "Jest/Enzyme dan Storybook, Telkom Indonesia",
@@ -63,7 +63,7 @@ export const METRICS: Metric[] = [
   {
     id: "lighthouse",
     kind: "text",
-    text: "15–25 pts",
+    text: { id: "15–25 poin", en: "15–25 pts" },
     label: { id: "Kenaikan skor Lighthouse", en: "Lighthouse score increase" },
     context: {
       id: "Landing page & PDP, SALT Indonesia",
