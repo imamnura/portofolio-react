@@ -1,9 +1,9 @@
 import { DATA } from "../../../constants";
+import { GITHUB_CHART_COLOR } from "../../../constants/github";
 import { useLang } from "../../../hooks/useLang";
 import { useTheme } from "../../../hooks/useTheme";
 import { GithubIcon } from "../../icons/GithubIcon";
 
-const CHART_COLOR = "FF6038";
 const TITLE_ID = "records-github-title";
 
 export function GithubChart() {
@@ -37,7 +37,7 @@ export function GithubChart() {
         className={`focus-ring custom-scrollbar flex w-full max-w-full touch-pan-x justify-start overflow-x-auto overflow-y-hidden border-thick bg-white p-3 pb-4 sm:justify-center ${isDark ? "invert hue-rotate-180" : ""}`}
       >
         <img
-          src={`https://ghchart.rshah.org/${CHART_COLOR}/${username}`}
+          src={`https://ghchart.rshah.org/${GITHUB_CHART_COLOR}/${username}`}
           alt={`${username} — ${t.a11y.githubContributionChart}`}
           width={700}
           height={100}

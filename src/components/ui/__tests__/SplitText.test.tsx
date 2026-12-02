@@ -36,7 +36,11 @@ describe("SplitText", () => {
   it("keeps spaces as non-collapsing characters when splitting by char", () => {
     const { container } = render(<SplitText text="A B" by="char" />);
     const hidden = container.querySelector("[aria-hidden='true']") as HTMLElement;
-    expect(hidden.querySelectorAll(":scope > span")).toHaveLength(3);
-    expect(hidden.textContent).toBe("A B");
+    const tokens = Array.from(hidden.querySelectorAll(":scope > span"), (el) => el.textContent);
+    // A plain space would collapse to zero width inside its inline-block token: it must be a
+    // no-break space (written as an escape so it cannot be confused with U+0020).
+    expect(tokens).toEqual(["A", "\u00a0", "B"]);
+    expect(hidden.textContent).toBe("A\u00a0B");
+    expect(hidden.textContent).not.toContain(" ");
   });
 });
