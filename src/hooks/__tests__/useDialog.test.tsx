@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { StrictMode, useRef, useState } from "react";
+import { type ReactNode, StrictMode, useRef, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useDialog } from "../useDialog";
 
@@ -38,6 +38,33 @@ function Harness({ canClose, empty }: { canClose?: boolean; empty?: boolean }) {
       </button>
       <button type="button">outside</button>
       {open ? <Panel onClose={() => setOpen(false)} canClose={canClose} empty={empty} /> : null}
+    </>
+  );
+}
+
+function Plain({ label, children }: { label: string; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useDialog(ref, { onClose: () => {} });
+  return (
+    <div ref={ref} role="dialog" aria-label={label} tabIndex={-1}>
+      {children}
+    </div>
+  );
+}
+
+function Pair({ a, b }: { a: boolean; b: boolean }) {
+  return (
+    <>
+      {a ? (
+        <Plain label="A">
+          <button type="button">a</button>
+        </Plain>
+      ) : null}
+      {b ? (
+        <Plain label="B">
+          <button type="button">b</button>
+        </Plain>
+      ) : null}
     </>
   );
 }
@@ -158,5 +185,83 @@ describe("useDialog", () => {
     unmount();
     fireEvent.keyDown(document, { key: "Escape" });
     expect(b).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps overlapping dialogs locked until the last unmounts (FIFO)", () => {
+    document.body.style.overflow = "clip";
+    const { rerender } = render(<Pair a b={false} />);
+    expect(document.body.style.overflow).toBe("hidden");
+    rerender(<Pair a b />);
+    rerender(<Pair a={false} b />);
+    expect(document.body.style.overflow).toBe("hidden");
+    rerender(<Pair a={false} b={false} />);
+    expect(document.body.style.overflow).toBe("clip");
+  });
+
+  it("keeps overlapping dialogs locked until the last unmounts (LIFO)", () => {
+    document.body.style.overflow = "clip";
+    const { rerender } = render(<Pair a b={false} />);
+    rerender(<Pair a b />);
+    expect(document.body.style.overflow).toBe("hidden");
+    rerender(<Pair a b={false} />);
+    expect(document.body.style.overflow).toBe("hidden");
+    rerender(<Pair a={false} b={false} />);
+    expect(document.body.style.overflow).toBe("clip");
+  });
+
+  it("restores the original value after StrictMode double-mount of overlapping dialogs", () => {
+    document.body.style.overflow = "clip";
+    const { rerender } = render(
+      <StrictMode>
+        <Pair a b />
+      </StrictMode>,
+    );
+    expect(document.body.style.overflow).toBe("hidden");
+    rerender(
+      <StrictMode>
+        <Pair a={false} b />
+      </StrictMode>,
+    );
+    expect(document.body.style.overflow).toBe("hidden");
+    rerender(
+      <StrictMode>
+        <Pair a={false} b={false} />
+      </StrictMode>,
+    );
+    expect(document.body.style.overflow).toBe("clip");
+  });
+
+  it("skips tabindex=-1, disabled-fieldset, hidden and display:none controls", async () => {
+    const user = userEvent.setup();
+    render(
+      <Plain label="filter">
+        <button type="button" tabIndex={-1}>
+          programmatic
+        </button>
+        <fieldset disabled>
+          <button type="button">in disabled fieldset</button>
+        </fieldset>
+        <div hidden>
+          <button type="button">in hidden</button>
+        </div>
+        <div style={{ display: "none" }}>
+          <button type="button">in display none</button>
+        </div>
+        <button type="button" style={{ visibility: "hidden" }}>
+          invisible
+        </button>
+        <button type="button">real one</button>
+        <a href="https://example.com">real two</a>
+      </Plain>,
+    );
+    const one = screen.getByRole("button", { name: "real one" });
+    const two = screen.getByRole("link", { name: "real two" });
+    expect(document.activeElement).toBe(one);
+    await user.tab();
+    expect(document.activeElement).toBe(two);
+    await user.tab();
+    expect(document.activeElement).toBe(one);
+    await user.tab({ shift: true });
+    expect(document.activeElement).toBe(two);
   });
 });

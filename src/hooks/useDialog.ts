@@ -9,13 +9,47 @@ const FOCUSABLE = [
   "textarea:not([disabled])",
   "iframe",
   "[contenteditable='true']",
-  "[tabindex]:not([tabindex='-1'])",
-].join(",");
+  "[tabindex]",
+]
+  .map((s) => `${s}:not([tabindex='-1'])`)
+  .join(",");
+
+/**
+ * Whether `el` can actually take Tab focus. Uses attributes plus getComputedStyle (display /
+ * visibility) on the element and its ancestors up to `root`, not getClientRects: jsdom has no
+ * layout and reports empty rects for every element, while computed display/visibility work in
+ * both jsdom (inline styles) and browsers (inline and stylesheet rules, e.g. Tailwind `hidden`).
+ */
+function isTabbable(el: HTMLElement, root: HTMLElement): boolean {
+  if (el.closest("[inert],[hidden],[aria-hidden='true'],fieldset[disabled]")) return false;
+  if (getComputedStyle(el).visibility === "hidden") return false;
+  for (let node: HTMLElement | null = el; node && node !== root; node = node.parentElement) {
+    if (getComputedStyle(node).display === "none") return false;
+  }
+  return true;
+}
 
 function focusablesIn(root: HTMLElement): HTMLElement[] {
-  return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
-    (el) => !el.closest("[inert],[hidden]") && el.getAttribute("aria-hidden") !== "true",
+  return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) =>
+    isTabbable(el, root),
   );
+}
+
+/** Body scroll lock shared by every open dialog: the original value is restored by the last one. */
+let lockCount = 0;
+let savedOverflow = "";
+
+function lockScroll(): void {
+  if (lockCount === 0) {
+    savedOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+  }
+  lockCount += 1;
+}
+
+function unlockScroll(): void {
+  lockCount = Math.max(0, lockCount - 1);
+  if (lockCount === 0) document.body.style.overflow = savedOverflow;
 }
 
 type UseDialogOptions = {
@@ -44,8 +78,7 @@ export function useDialog<T extends HTMLElement>(
     if (!container) return;
 
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    lockScroll();
 
     (focusablesIn(container)[0] ?? container).focus();
 
@@ -83,7 +116,7 @@ export function useDialog<T extends HTMLElement>(
     document.addEventListener("keydown", onKeyDown);
     return () => {
       document.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = previousOverflow;
+      unlockScroll();
       if (opener?.isConnected) opener.focus();
     };
   }, [ref]);

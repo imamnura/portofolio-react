@@ -37,6 +37,13 @@ function Harness({ project }: { project: Project }) {
 const slideAlt = (p: Project, i: number, lang: Lang = "en") =>
   `${p.title} (${i} ${DICT[lang].a11y.slideOf} ${p.images.length})`;
 
+/** A real backdrop press: mousedown and click both land on the backdrop. */
+function pressBackdrop(dialog: HTMLElement) {
+  const backdrop = dialog.parentElement!;
+  fireEvent.mouseDown(backdrop);
+  fireEvent.click(backdrop);
+}
+
 afterEach(() => {
   document.body.style.overflow = "";
 });
@@ -149,6 +156,58 @@ describe("ProjectModal — carousel", () => {
   });
 });
 
+describe("ProjectModal — carousel edge cases", () => {
+  let restore: () => void;
+  beforeEach(() => {
+    restore = mockMatchMedia(["prefers-reduced-motion"]);
+  });
+  afterEach(() => restore());
+
+  it("renders no image and no controls when the project has no images", () => {
+    renderModal({ ...live, images: [] });
+    const dialog = screen.getByRole("dialog", { name: live.title });
+    expect(dialog.querySelector("img")).toBeNull();
+    expect(screen.queryByRole("button", { name: DICT.en.a11y.nextImage })).not.toBeInTheDocument();
+    expect(screen.getByText(live.descEn)).toBeInTheDocument();
+  });
+
+  it("resets to the first image when the project changes", () => {
+    const other = DATA.projects.find((p) => p !== live && p.images.length > 1)!;
+    const { rerender } = render(
+      <LangProvider initial="en">
+        <ProjectModal project={live} onClose={vi.fn()} />
+      </LangProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: DICT.en.a11y.previousImage }));
+    expect(screen.getByRole("img", { name: slideAlt(live, live.images.length) })).toBeVisible();
+
+    rerender(
+      <LangProvider initial="en">
+        <ProjectModal project={other} onClose={vi.fn()} />
+      </LangProvider>,
+    );
+    expect(screen.getByRole("img", { name: slideAlt(other, 1) })).toHaveAttribute(
+      "src",
+      other.images[0],
+    );
+  });
+
+  it("handles duplicate image URLs without key collisions", () => {
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    const dup: Project = { ...live, images: [live.images[0], live.images[0]] };
+    renderModal(dup);
+    const dots = dup.images.map((_, i) =>
+      screen.getByRole("button", {
+        name: `${DICT.en.a11y.goToSlide} ${i + 1} ${DICT.en.a11y.slideOf} 2`,
+      }),
+    );
+    fireEvent.click(dots[1]);
+    expect(dots[1]).toHaveAttribute("aria-current", "true");
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore();
+  });
+});
+
 describe("ProjectModal — animated carousel", () => {
   it("swaps the image after the transition when motion is allowed", async () => {
     renderModal(live);
@@ -172,7 +231,7 @@ describe("ProjectModal — dialog behaviour", () => {
     fireEvent.click(dialog);
     fireEvent.click(screen.getByText(live.descEn));
     expect(onClose).not.toHaveBeenCalled();
-    fireEvent.click(dialog.parentElement!);
+    pressBackdrop(dialog);
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 

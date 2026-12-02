@@ -36,6 +36,13 @@ function Harness() {
   );
 }
 
+/** A real backdrop press: mousedown and click both land on the backdrop. */
+function pressBackdrop(dialog: HTMLElement) {
+  const backdrop = dialog.parentElement!;
+  fireEvent.mouseDown(backdrop);
+  fireEvent.click(backdrop);
+}
+
 afterEach(() => {
   document.body.style.overflow = "";
 });
@@ -85,7 +92,7 @@ describe("CertificationModal", () => {
     expect(onClose).not.toHaveBeenCalled();
     fireEvent.keyDown(document, { key: "Escape" });
     expect(onClose).toHaveBeenCalledTimes(1);
-    fireEvent.click(dialog.parentElement!);
+    pressBackdrop(dialog);
     expect(onClose).toHaveBeenCalledTimes(2);
   });
 

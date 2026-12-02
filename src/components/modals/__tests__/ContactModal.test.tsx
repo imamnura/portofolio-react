@@ -25,6 +25,13 @@ function renderModal(
   return { ...utils, onClose, onSubmit };
 }
 
+/** A real backdrop press: mousedown and click both land on the backdrop. */
+function pressBackdrop(dialog: HTMLElement) {
+  const backdrop = dialog.parentElement!;
+  fireEvent.mouseDown(backdrop);
+  fireEvent.click(backdrop);
+}
+
 afterEach(() => {
   document.body.style.overflow = "";
 });
@@ -62,7 +69,7 @@ describe("ContactModal — idle state", () => {
     const { onClose } = renderModal("idle");
     fireEvent.click(screen.getByRole("button", { name: t.close }));
     fireEvent.keyDown(document, { key: "Escape" });
-    fireEvent.click(screen.getByRole("dialog").parentElement!);
+    pressBackdrop(screen.getByRole("dialog"));
     expect(onClose).toHaveBeenCalledTimes(3);
   });
 
@@ -87,7 +94,7 @@ describe("ContactModal — submitting state", () => {
     const { onClose } = renderModal("submitting");
     expect(screen.queryByRole("button", { name: t.close })).not.toBeInTheDocument();
     fireEvent.keyDown(document, { key: "Escape" });
-    fireEvent.click(screen.getByRole("dialog").parentElement!);
+    pressBackdrop(screen.getByRole("dialog"));
     expect(onClose).not.toHaveBeenCalled();
   });
 

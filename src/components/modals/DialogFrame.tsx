@@ -59,8 +59,16 @@ export function DialogFrame({
   const ref = dialogRef ?? ownRef;
   useDialog(ref, { onClose, canClose });
 
+  // Close only when the press also started on the backdrop: a text-selection drag that begins
+  // inside the panel and ends outside fires `click` on the backdrop too.
+  const pressedBackdrop = useRef(false);
+  const onBackdropMouseDown = (e: MouseEvent<HTMLDivElement>) => {
+    pressedBackdrop.current = e.target === e.currentTarget;
+  };
   const onBackdropClick = (e: MouseEvent<HTMLDivElement>) => {
-    if (e.target === e.currentTarget && canClose) onClose();
+    const startedOnBackdrop = pressedBackdrop.current;
+    pressedBackdrop.current = false;
+    if (startedOnBackdrop && e.target === e.currentTarget && canClose) onClose();
   };
 
   return (
@@ -70,6 +78,7 @@ export function DialogFrame({
       animate={{ opacity: 1 }}
       exit={reduced ? undefined : { opacity: 0 }}
       transition={{ duration: 0.2 }}
+      onMouseDown={onBackdropMouseDown}
       onClick={onBackdropClick}
       className="fixed inset-0 z-[80] flex items-start justify-center overflow-y-auto bg-[#17191b]/80 p-3 sm:items-center sm:p-6"
     >
