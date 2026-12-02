@@ -107,6 +107,16 @@ describe("OperatorSection", () => {
     expect(openCert).toHaveBeenCalledWith(DATA.certifications[1]);
   });
 
+  it("names each certification button with its visible text (WCAG 2.5.3 label in name)", () => {
+    wrap(<OperatorSection />);
+    const group = screen.getByRole("list", { name: en.operator2.certifications });
+    const buttons = within(group).getAllByRole("button");
+    DATA.certifications.forEach((cert, i) => {
+      expect(buttons[i]).not.toHaveAttribute("aria-label");
+      expect(buttons[i]).toHaveAccessibleName(`${en.a11y.viewCert}: ${cert.title} ${cert.issuer}`);
+    });
+  });
+
   it("certification buttons are keyboard reachable and operable", async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     wrap(<OperatorSection />);

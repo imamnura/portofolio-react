@@ -53,11 +53,19 @@ describe("Navbar", () => {
 
   it("switches language and shows the ID label", async () => {
     wrap(<Navbar />);
-    const btn = screen.getByRole("button", { name: "Switch language" });
+    const btn = screen.getByRole("button", { name: /switch language/i });
     expect(btn).toHaveTextContent("EN");
     await userEvent.click(btn);
     expect(btn).toHaveTextContent("ID");
     expect(btn).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("starts the language button's name with its visible code (WCAG 2.5.3 label in name)", async () => {
+    wrap(<Navbar />);
+    const btn = screen.getByRole("button", { name: /switch language/i });
+    expect(btn).toHaveAccessibleName("EN, Switch language");
+    await userEvent.click(btn);
+    expect(btn).toHaveAccessibleName("ID, Ganti bahasa");
   });
 
   it("opens the mobile menu, closes on Escape and on link click", async () => {
@@ -99,7 +107,7 @@ describe("Navbar", () => {
 
   it("does not steal focus on Escape while the menu is closed", async () => {
     wrap(<Navbar />);
-    const lang = screen.getByRole("button", { name: "Switch language" });
+    const lang = screen.getByRole("button", { name: /switch language/i });
     lang.focus();
     await userEvent.keyboard("{Escape}");
     expect(document.activeElement).toBe(lang);

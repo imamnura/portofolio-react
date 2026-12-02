@@ -66,7 +66,8 @@ export function Navbar() {
         <div className="flex items-center gap-2">
           <button
             type="button"
-            aria-label={t.a11y.toggleLang}
+            // The name starts with the visible code so voice control ("click EN") works.
+            aria-label={`${lang === "id" ? "ID" : "EN"}, ${t.a11y.toggleLang}`}
             aria-pressed={lang === "id"}
             onClick={() => setLang(lang === "id" ? "en" : "id")}
             className={controlClass}

@@ -23,7 +23,9 @@ export function ArsenalSection() {
               >
                 {t.arsenal2.categories[id]}
               </h3>
-              <ul className="grid gap-3 sm:grid-cols-2">
+              {/* Two tool columns only where a group is wide enough: at md the groups sit side by side
+                  (~330 px each), so the tools stack, else names like "TypeScript" overflow. */}
+              <ul className="grid gap-3 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
                 {items.map((name) => (
                   <ToolCard key={name} name={name} />
                 ))}

@@ -79,7 +79,7 @@ describe("App", () => {
     const nav = screen.getByRole("navigation", { name: id.a11y.mainNav });
     expect(within(nav).getByRole("link", { name: id.nav2.arsenal })).toBeInTheDocument();
 
-    await user.click(within(nav).getByRole("button", { name: id.a11y.toggleLang }));
+    await user.click(within(nav).getByRole("button", { name: new RegExp(id.a11y.toggleLang) }));
 
     const navEn = screen.getByRole("navigation", { name: en.a11y.mainNav });
     expect(within(navEn).getByRole("link", { name: en.nav2.arsenal })).toBeInTheDocument();

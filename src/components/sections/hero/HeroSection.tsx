@@ -187,7 +187,11 @@ export function HeroSection({ ready = true, core }: HeroSectionProps) {
             className="relative z-10 lg:col-start-1 lg:col-end-7 lg:row-start-2 lg:self-start"
             {...enter(rise, 0.7)}
           >
-            <p className="max-w-md border-l-[3px] border-ink pl-4 text-base leading-relaxed text-ink-soft sm:text-lg">
+            {/*
+              Below sm the floating WhatsApp button (56 px + 16 px inset) sits over the end of
+              these lines on first view, so the text keeps a right-hand lane clear of it.
+            */}
+            <p className="max-w-md border-l-[3px] border-ink pr-[4.5rem] pl-4 text-base leading-relaxed text-ink-soft sm:pr-0 sm:text-lg">
               {t.hero2.intro}
             </p>
             <div className="mt-6 flex flex-wrap gap-4">
@@ -223,9 +227,10 @@ export function HeroSection({ ready = true, core }: HeroSectionProps) {
           </motion.div>
         </div>
 
-        {/* Footer strip: scroll hint + decorative coordinates */}
+        {/* Footer strip: scroll hint + decorative coordinates (right padding keeps them clear of
+            the floating WhatsApp button when the strip sits at the bottom of the viewport). */}
         <motion.div
-          className="mt-8 flex items-center justify-between gap-4 border-t border-line pt-4 font-mono text-[11px] uppercase tracking-[0.2em] text-ink-soft"
+          className="mt-8 flex items-center justify-between gap-4 border-t border-line pt-4 font-mono text-[11px] uppercase tracking-[0.2em] text-ink-soft sm:pr-[5.5rem]"
           {...enter(rise, 1.05)}
         >
           <a href="#operator" className="focus-ring inline-flex items-center gap-3 py-1 text-ink">
