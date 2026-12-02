@@ -1,32 +1,42 @@
 # Development Status
 
-**Last Updated:** 2026-05-03  
-**Branch:** `develop`  
-**Status:** Active Development
+**Last Updated:** 2026-12-03
+**Branch:** `feat/agentic-frontier` (redesign "The Agentic Frontier", 17 tasks, all done)
+**Status:** Redesign complete, QA passed (see [`superpowers/plans/qa-report.md`](superpowers/plans/qa-report.md))
 
 ---
 
 ## Overview
 
-Personal portfolio website for **Imam Nur Arifin** — a Frontend Engineer with 5+ years of experience specializing in React/Next.js. The site is production-ready, bilingual (Indonesian/English), and fully responsive.
+Personal portfolio of **Imam Nur Arifin**, Frontend Engineer. The site is a single page styled as
+a mission-control interface ("I don't just write code. I orchestrate intelligence."): technical
+grid, monospace metadata, a WebGL intelligence core in the hero and brutalist cards with hard
+shadows. Bilingual (Indonesian default / English), light and dark themes, responsive from 390 px.
 
-**Live URL:** https://imamnura.online
+The previous multi-page "Uchiha" theme (HashRouter pages, anime artwork) has been removed. Old
+deep links (`#/about`, `#/skills`, `#/experience`, `#/projects`) still land on the matching
+section.
 
 ---
 
 ## Tech Stack
 
 | Layer | Technology | Version |
-|---|---|---|
-| Framework | React | 19.3.x |
-| Build Tool | Vite | 8.x (Rolldown bundler) |
-| Styling | Tailwind CSS | 4.x |
-| Routing | React Router (HashRouter) | 8.x |
-| Animations | Framer Motion | 14.x |
-| Icons | Lucide React (brand icons: custom SVG) | 1.x |
+| --- | --- | --- |
+| Framework | React (+ React Compiler via Babel preset) | 19.3.x |
 | Language | TypeScript | 7.0.x |
-| Compiler | React Compiler (Babel 8) | 1.0.x |
-| Testing | Vitest + Testing Library | 5.x |
+| Build tool | Vite (Rolldown) | 8.3.x |
+| Styling | Tailwind CSS (`@tailwindcss/vite`) with CSS custom-property tokens | 4.3.x |
+| Animation | framer-motion | 14.5.x |
+| Smooth scroll | lenis | 1.3.x |
+| 3D | three + @react-three/fiber | 0.187 / 9.8.x |
+| Fonts | @fontsource-variable/bricolage-grotesque, space-grotesk, jetbrains-mono (self-hosted) | 5.3.x |
+| Icons | lucide-react (+ custom brand SVGs in `components/icons`) | 1.x |
+| Lint / format | Biome | 2.6.x |
+| Tests | Vitest + Testing Library + jsdom, V8 coverage | 5.0.x |
+| Package manager | pnpm | |
+
+No router: the app is one page; `react-router` was removed.
 
 ---
 
@@ -34,240 +44,190 @@ Personal portfolio website for **Imam Nur Arifin** — a Frontend Engineer with 
 
 ```
 portofolio-react/
-├── public/
-│   ├── favicon.svg          # Site favicon
-│   ├── logo.svg             # Navbar logo (SVG format)
-│   └── robots.txt           # SEO robots config
-│
+├── public/                     # favicon.svg, logo.svg (og:image), robots.txt
+├── index.html                  # SEO / OG / Twitter meta, theme-color per scheme, font preloads
 ├── src/
-│   ├── components/          # All UI components
-│   │   ├── icons/
-│   │   │   ├── GithubIcon.tsx     # Custom SVG icon (brand)
-│   │   │   ├── LinkedinIcon.tsx   # Custom SVG icon (brand)
-│   │   │   └── WhatsAppIcon.tsx   # Custom SVG icon
-│   │   ├── __tests__/       # Component unit tests
-│   │   ├── AboutSection.tsx
-│   │   ├── BackgroundBlobs.tsx    # Decorative animated blobs
-│   │   ├── CertificationModal.tsx
-│   │   ├── ContactModal.tsx       # Contact form (mock submit)
-│   │   ├── EducationCertSection.tsx
-│   │   ├── ExperienceSection.tsx  # Timeline layout
-│   │   ├── FloatingWhatsApp.tsx   # Fixed WhatsApp button
-│   │   ├── Footer.tsx
-│   │   ├── GithubSection.tsx      # ghchart.rshah.org integration
-│   │   ├── HeroCodeVisual.tsx     # Animated code block decoration
-│   │   ├── HeroSection.tsx
-│   │   ├── Navbar.tsx
-│   │   ├── ProjectModal.tsx       # Image carousel + project details
-│   │   ├── ProjectsSection.tsx
-│   │   ├── SectionHeading.tsx     # Reusable heading with icon
-│   │   └── SkillsSection.tsx
-│   │
-│   ├── constants/           # Static data and translations
-│   │   ├── __tests__/
-│   │   ├── data.ts          # All portfolio content (profile, projects, etc.)
-│   │   ├── dictionary.ts    # i18n strings (id/en)
-│   │   └── index.ts         # Re-exports
-│   │
-│   ├── types/
-│   │   └── portfolio.ts     # TypeScript type definitions
-│   │
-│   ├── utils/
-│   │   ├── __tests__/
-│   │   ├── motionVariants.ts  # Shared Framer Motion variants
-│   │   └── techIcons.ts       # devicons CDN URL mapper
-│   │
-│   ├── test/
-│   │   └── setup.ts         # Vitest global setup (@testing-library/jest-dom)
-│   │
-│   ├── App.tsx              # Root component — state, modals, layout
-│   ├── App.css              # App-level styles
-│   ├── index.css            # Global styles, scrollbar, blob keyframes
-│   └── main.tsx             # React entry point (createRoot)
-│
+│   ├── main.tsx                # entry: fontsource imports, index.css, <MotionConfig reducedMotion="user">
+│   ├── App.tsx                 # providers (Lang > Theme > Modals) + page; sections below the hero are React.lazy
+│   ├── index.css               # tokens (:root light, .dark, prefers-color-scheme default), @theme, utilities
+│   ├── __tests__/              # App integration test, tokens/index.html test
+│   ├── components/
+│   │   ├── icons/              # GithubIcon, LinkedinIcon, WhatsAppIcon
+│   │   ├── layout/             # Navbar, Footer, SkipLink, Cursor, FloatingWhatsApp, LegacyHashRedirect
+│   │   ├── modals/             # DialogFrame (focus trap, Esc, scroll lock), ProjectModal, CertificationModal, ContactModal
+│   │   ├── sections/
+│   │   │   ├── hero/           # HeroSection, BootSequence, StatusPanel, OrbitalDecor
+│   │   │   ├── operator/       # OperatorSection, ProfileCard, CertificationGrid
+│   │   │   ├── arsenal/        # ArsenalSection, ToolCard
+│   │   │   ├── missions/       # MissionsSection, MissionCard, SubMissionPanel
+│   │   │   ├── archives/       # ArchivesSection, DossierCard
+│   │   │   ├── records/        # RecordsSection, MetricTile, GithubChart
+│   │   │   └── connect/        # ConnectSection, CopyEmailButton
+│   │   ├── three/              # IntelligenceCore (gate + lazy load), CoreScene (R3F), CoreFallback (SVG), useCoreEnv, coreConfig
+│   │   └── ui/                 # SectionShell, SplitText, Counter, Reveal, TiltCard, MagneticButton, StatusDot, Tag
+│   ├── constants/              # data.ts, dictionary.ts, sections.ts, stats.ts, arsenal.ts, github.ts, index.ts
+│   ├── hooks/                  # useTheme, useLang, useModals, useDialog, useContactForm, useLenis,
+│   │                           # useActiveSection, useMediaQuery, usePrefersReducedMotion
+│   ├── motion/                 # easing.ts, variants.ts
+│   ├── types/portfolio.ts      # content types (Localized<T>, Experience, SubMission, Metric, ...)
+│   ├── utils/                  # capabilities (3D gate), career, arsenal, techIcons, links
+│   └── test/                   # setup.ts (jsdom shims), mockMedia.ts
 ├── docs/
-│   └── DEVELOPMENT_STATUS.md   # This file
-│
-├── index.html               # HTML shell (SEO meta, OG tags, fonts)
-├── package.json
-├── vite.config.ts           # Vite 8 + Tailwind + React Compiler
-├── vitest.config.ts         # Vitest test configuration
-├── tsconfig.json
-├── tsconfig.app.json        # Strict TypeScript for src/
-└── tsconfig.node.json       # TypeScript for config files
+│   ├── DEVELOPMENT_STATUS.md   # this file
+│   └── superpowers/            # redesign spec, plan, baseline and QA report
+├── vite.config.ts              # tailwind + react + React Compiler (babel preset)
+├── vitest.config.ts            # jsdom, setup file, V8 coverage
+└── biome.json
 ```
 
----
-
-## Features
-
-### Core Sections
-| Section | Component | Notes |
-|---|---|---|
-| Navigation | `Navbar` | Fixed, scrolled state, responsive mobile menu |
-| Hero | `HeroSection` | Animated intro, CTA buttons, social links |
-| About | `AboutSection` | Bio + 4 stat cards |
-| Skills | `SkillsSection` | 8 categories, devicons, hover effects |
-| Experience | `ExperienceSection` | Timeline with 3 companies |
-| Projects | `ProjectsSection` | Grid cards → opens `ProjectModal` |
-| GitHub | `GithubSection` | Contribution chart from ghchart.rshah.org |
-| Education & Certs | `EducationCertSection` | Scrollable cert list → `CertificationModal` |
-| Footer | `Footer` | 4-column grid with social/nav links |
-
-### Global Features
-- **Dark Mode** — toggled via Navbar, applied via `document.documentElement.classList`
-- **Bilingual (i18n)** — Indonesian and English, toggled in real time; `lang` attribute set on `<html>`
-- **Contact Modal** — `ContactModal` with 3 states: `idle` → `submitting` → `success`; no real backend
-- **Image Carousel** — `ProjectModal` has prev/next navigation with animated transitions
-- **Floating WhatsApp** — `FloatingWhatsApp` fixed button using profile WA number
-- **Animated Background** — `BackgroundBlobs` with CSS keyframe animations
-
-### Accessibility
-- Semantic HTML (`<nav>`, `<main>`, `<footer>`, `<section>`)
-- ARIA labels throughout (`aria-label`, `aria-expanded`, `aria-current`)
-- Screen-reader-only text (`sr-only`)
-- Focus-visible states on all interactive elements
-- Proper heading hierarchy (h1 → h2 → h3)
-- `alt` text on all `<img>` tags
+Tests live next to the code in `__tests__/` folders.
 
 ---
 
-## State Management
+## Sections
 
-All state lives in `App.tsx` — no external store. State includes:
+| # | Id | Title (EN / ID) | Main components | Content |
+| --- | --- | --- | --- | --- |
+| 01 | `hero` | Mission Control | `HeroSection`, `BootSequence`, `StatusPanel`, `IntelligenceCore` | Tagline (h1, LCP element), role, intro, CTAs to Archives / Connect, status readout, 3D core |
+| 02 | `operator` | Operator Profile / Profil Operator | `ProfileCard`, `CertificationGrid` | Summary, derived "7+" years counter, role, location, specialisations, education, 9 certifications (dialog) |
+| 03 | `arsenal` | Engineering Arsenal / Persenjataan Rekayasa | `ToolCard` | Skill groups mapped to concept categories (`utils/arsenal.ts`), devicons with letter fallback |
+| 04 | `missions` | Career Missions / Misi Karier | `MissionCard`, `SubMissionPanel` | Timeline: Bluebird Group (current, 6 sub-missions, expandable), Telkom Indonesia, Blanja.com, SALT Indonesia |
+| 05 | `archives` | Mission Archives / Arsip Misi | `DossierCard`, `ProjectModal` | 6 project dossiers; dialog with carousel; "live" link only when `demoUrl` is real |
+| 06 | `records` | Performance Records / Catatan Performa | `MetricTile`, `Counter`, `GithubChart` | Counters (~1,400 commits, 17 repos, 6 libraries, 4,458 tests, 601 commits) + text metrics (30–40%, >80%, 15–25 pts), GitHub contributions chart |
+| 07 | `connect` | Establish Connection / Bangun Koneksi | `ConnectSection`, `CopyEmailButton`, `ContactModal` | Contact CTA (mock form), copy e-mail, channel list (email, LinkedIn, GitHub, website, WhatsApp) |
 
-| State | Type | Purpose |
-|---|---|---|
-| `isScrolled` | `boolean` | Navbar background on scroll |
-| `mobileMenuOpen` | `boolean` | Mobile nav toggle |
-| `lang` | `"id" \| "en"` | Active language |
-| `isDark` | `boolean` | Dark mode toggle |
-| `selectedProject` | `Project \| null` | Opens `ProjectModal` |
-| `selectedCert` | `Certification \| null` | Opens `CertificationModal` |
-| `isContactModalOpen` | `boolean` | Opens `ContactModal` |
-| `contactStatus` | `"idle" \| "submitting" \| "success"` | Contact form state |
-
----
-
-## Content Data
-
-All portfolio content is hardcoded in `src/constants/data.ts`:
-- **Profile** — personal info, links, bilingual summary
-- **Skills** — 8 categories, 40+ skills
-- **Experiences** — 3 companies (Telkom Indonesia, Blanja.com, SALT Indonesia)
-- **Projects** — 6 projects with images from Unsplash (placeholders)
-- **Certifications** — 9 certifications
-
-To update content for a new developer: edit `src/constants/data.ts`. All sections except `EducationCertSection` (hardcoded university data) pull from this file.
-
-### Known Placeholder Values
-- `cvUrl: "#"` in `DATA.profile` — no actual CV file uploaded yet
-- `demoUrl: "#"` on several projects — no live demo available
+Navbar links cover `operator`…`records`; the CONNECT button links to `#connect`. The active link
+follows the section in the middle band of the viewport (`useActiveSection`).
 
 ---
 
-## Internationalization
+## Global Behaviour
 
-Dictionary in `src/constants/dictionary.ts` (`DICT` constant). Supports:
-- `id` — Indonesian
-- `en` — English
+- **Theme:** `ThemeProvider` starts from `prefers-color-scheme` and puts `.dark` or `.light` on
+  `<html>` in a layout effect (before first paint). Before JS runs, `index.css` already paints the
+  dark tokens for dark-preferring users (`@media (prefers-color-scheme: dark) { :root:not(.light) }`),
+  so there is no light flash; `.light` lets the manual toggle override a dark OS. Not persisted.
+- **Language:** `LangProvider` (default `id`), sets `<html lang>`. Not persisted.
+- **Dialogs:** `ModalsProvider` holds the open project / certification / contact dialog;
+  `DialogFrame` traps focus, closes on Esc and backdrop, locks body scroll and returns focus to
+  the opener. Lenis is paused while a dialog is open. The contact form is a mock
+  (`useContactForm`: idle → submitting → success → auto-close; closing is ignored while sending).
+- **Boot sequence:** a short terminal overlay on the first visit of a browser session
+  (`sessionStorage`), skippable; never shown with reduced motion.
+- **Smooth scroll:** Lenis (`duration 1.1`, `anchors: true`) only without reduced motion.
+- **Custom cursor:** only on fine pointers without reduced motion.
+- **Floating WhatsApp:** fixed button, hidden while Connect or the footer is on screen.
+- **Legacy deep links:** `LegacyHashRedirect` rewrites `#/about|skills|experience|projects` to the
+  section id, waits for the lazy section, scrolls, and re-scrolls once after `document.fonts.ready`
+  if the font swap moved the target.
 
-`Lang` type and `Dictionary` type are derived directly from the `DICT` object (no separate type file needed).
+### Reduced motion (`prefers-reduced-motion: reduce`)
+
+No boot overlay, no Lenis (native instant anchor jumps), no custom cursor, counters render their
+final value, no looping CSS animation (`motion-safe:` only), SplitText and reveals render static,
+and the 3D core shows its static fallback.
+
+---
+
+## 3D Intelligence Core and its fallback
+
+`IntelligenceCore` always renders `CoreFallback` (static SVG, also the accessible image). The live
+scene (`CoreScene`, three + R3F, ~247 kB gzip) is a separate async chunk, requested only when
+`useCoreEnv()` passes **and** the browser is idle after first paint (`requestIdleCallback`,
+1.5 s timeout). It cross-fades in after its first frame.
+
+The scene is **not** loaded (`canRender3D` in `utils/capabilities.ts`) when any of these holds:
+
+- no WebGL (`webgl2`/`webgl` context probe fails);
+- `prefers-reduced-motion: reduce` (re-evaluated live: switching it on unmounts the scene);
+- `pointer: coarse` **and** viewport width < 768 px (phones);
+- `navigator.hardwareConcurrency <= 4`;
+- `navigator.deviceMemory <= 4` (when the browser exposes it).
+
+At runtime, WebGL context loss, a render error or a failed chunk load falls back to the SVG for
+the rest of the session. Renderer limits: `dpr` capped at 1.5, 260 particles, `frameloop` switches
+to `"demand"` when the hero is off screen. R3F 9.8 logs one `THREE.Clock` deprecation warning
+when the scene mounts (upstream, harmless).
+
+---
+
+## Scripts
+
+```bash
+pnpm install
+pnpm dev             # Vite dev server
+pnpm build           # tsc -b && vite build
+pnpm preview         # serve dist/
+pnpm lint            # biome check .
+pnpm lint:fix        # biome check --write .
+pnpm format          # biome format --write .
+pnpm test            # vitest (watch)
+pnpm test:run        # vitest run
+pnpm test:coverage   # vitest run --coverage
+```
 
 ---
 
 ## Testing
 
-**Runner:** Vitest 4.x  
-**Environment:** jsdom  
-**Setup:** `@testing-library/jest-dom` matchers
-
-### Test Files
-
-| File | Coverage |
-|---|---|
-| `src/utils/__tests__/techIcons.test.ts` | `getTechIcon()` — known skills, unknown skills, case-insensitivity |
-| `src/utils/__tests__/motionVariants.test.ts` | `staggerContainer`, `fadeInUp` structure |
-| `src/constants/__tests__/dictionary.test.ts` | Both languages present, required keys, non-empty strings |
-| `src/constants/__tests__/data.test.ts` | Profile fields, skills, experiences, projects, certifications |
-| `src/components/__tests__/SectionHeading.test.tsx` | Render, heading level, icon |
-| `src/components/__tests__/CertificationModal.test.tsx` | Render, language switch, close callbacks, aria-label |
-| `src/components/__tests__/ContactModal.test.tsx` | idle/submitting/success states, form submit, field disable |
-| `src/components/__tests__/Navbar.test.tsx` | Render, lang/dark toggle, mobile menu, contact callback |
-
-### Commands
-```bash
-pnpm test          # Interactive watch mode
-pnpm test:run      # Single run (CI)
-pnpm test:coverage # Coverage report
-```
+- **47 test files, 361 tests**, all passing (`pnpm test:run`).
+- **Coverage (V8, lines): 98.40 %** (statements 97.18 %, branches 93.32 %,
+  functions 98.18 %). Baseline before the redesign: 108 tests, 87.84 % lines.
+- jsdom shims (`IntersectionObserver`, `matchMedia`, `scrollIntoView`) in `src/test/setup.ts`;
+  `mockMatchMedia()` in `src/test/mockMedia.ts` for theme / reduced-motion / pointer cases.
+- `src/__tests__/tokens.test.ts` guards the palette, the dark-mode media default, the focus-ring
+  contrast (≥ 3:1 in both themes), index.html meta (description/OG/Twitter, theme-color per
+  scheme, font preloads) and the "no stray text in `<head>`" rule.
+- Browser QA (headless Chrome over CDP: responsive sweep, keyboard, reduced motion, 3D gate) and
+  Lighthouse are documented in the QA report.
 
 ---
 
-## Build & Development
+## Performance
 
-```bash
-pnpm install       # Install dependencies
-pnpm dev           # Dev server (Vite HMR)
-pnpm build         # TypeScript check + production build
-pnpm preview       # Preview production build
-pnpm lint          # ESLint check
-```
+Production build (`pnpm build`), gzip sizes:
 
-### Vite 8 + React Compiler
-`vite.config.ts` uses:
-1. `@tailwindcss/vite` — Tailwind CSS v4 integration
-2. `@vitejs/plugin-react` — JSX transform + Fast Refresh
-3. `@rolldown/plugin-babel` with `reactCompilerPreset` — React 19 Compiler optimizations (auto-memoization)
+| Chunk | Gzip | Loaded |
+| --- | --- | --- |
+| `index-*.js` (entry, incl. Lenis) | 97.12 kB | initial |
+| `variants-*.js` (React, framer-motion; modulepreload) | 60.97 kB | initial |
+| `compiler-runtime-*.js` (modulepreload) | 3.41 kB | initial |
+| **Initial JS total** | **161.50 kB** (baseline entry 161.53 kB, budget ≤ 171 kB) | |
+| Six section chunks + shared `SectionShell` / `TiltCard` | 1–8 kB each | lazy, requested on first render |
+| `CoreScene-*.js` (three + R3F) | 246.74 kB | async, capable desktops only, after idle |
+| `index-*.css` | 13.47 kB | initial |
 
-This dual-plugin pattern is required for Vite 8 (Rolldown bundler).
-
----
-
-## What Needs To Be Updated / Known Issues
-
-### High Priority
-1. **CV File** — `DATA.profile.cvUrl` is `"#"`. Upload the actual CV and update the URL.
-2. **Contact Form Backend** — `ContactModal` currently mocks form submission with a `setTimeout`. Integrate a real backend (e.g., Resend, EmailJS, Formspree) for production.
-3. **Project Demo URLs** — Several projects have `demoUrl: "#"` (MoLea Wiz, Blanja.com, Aetra, Corporate Landing Pages). Update or remove the Live Demo button for these.
-4. **Project Images** — All project images use Unsplash stock photos as placeholders. Replace with actual screenshots.
-
-### Medium Priority
-5. **Education Hardcoding** — University name, period, and GPA are hardcoded directly in `EducationCertSection.tsx`. Move to `DATA` constant for consistency.
-6. **Dark Mode Persistence** — Dark mode preference resets on page reload. Add `localStorage` persistence.
-7. **Language Persistence** — Language choice resets on page reload. Add `localStorage` persistence.
-8. **Scroll Behavior on Mobile Menu Close** — Clicking a nav link in mobile menu navigates but may not close the menu reliably across all browsers.
-
-### Low Priority / Nice To Have
-9. **Animation Preference** — No `prefers-reduced-motion` media query support. Users who prefer reduced motion still see all animations.
-10. **`BackgroundBlobs` Component** — Pure CSS animations without Framer Motion; inconsistent with other animation approach.
-11. **GitHub Chart Fallback** — `GithubSection` embeds an `<img>` from `ghchart.rshah.org`. No fallback if the service is down.
-12. **TypeScript Strict `null` on `cvUrl`** — `cvUrl: "#"` is a workaround. Consider making `cvUrl` optional (`cvUrl?: string`) in the `Profile` type.
+- Lighthouse mobile (simulated throttling) on `pnpm preview`: **Performance 92–93,
+  Accessibility 100, Best Practices 100, SEO 100**; LCP 2.9 s (hero h1), CLS 0,
+  TBT 70–120 ms.
+- The three latin variable fonts are preloaded from `index.html` (removes the font-swap layout
+  shift in the hero); every `@font-face` uses `font-display: swap`.
+- Project images (Unsplash) and the GitHub chart are below the fold and `loading="lazy"`, so they
+  do not affect the mobile score.
 
 ---
 
-## ESLint Configuration
+## Known Limitations / Follow-ups
 
-`eslint.config.js` (flat config, ESLint 9.x):
-- `@eslint/js` recommended rules
-- `typescript-eslint` strict mode
-- `eslint-plugin-react-hooks` (rules of hooks)
-- `eslint-plugin-react-refresh` (component exports)
-
----
-
-## Performance Notes
-
-- `loading="lazy"` on all non-critical images
-- `loading="eager"` + `fetchPriority="high"` on the logo (LCP candidate)
-- Devicons fetched from `cdn.jsdelivr.net` (cached CDN, no bundle impact)
-- GitHub contribution chart image from external service (lazy loaded)
-- React Compiler enabled — automatic memoization in production build
+1. **Project images are Unsplash stock photos**, not real screenshots of the projects.
+2. **"5+ years" vs "7+"**: the profile summary text (ID/EN) says "5+ years" while the Operator
+   counter derives **7+** from `careerStart: "2019-01"`. The summary text was left untouched (it is
+   the owner's copy); update one of them.
+3. **Project role / contribution is not shown**: the `Project` data has no role or contribution
+   field, so dossiers show description, tech and links only.
+4. **No CV download**: `profile.cvUrl` is `"#"`; the old hero's dead "Download CV" button was not
+   carried over. Add a real file and a link when available.
+5. **Contact form is a mock** (no backend). Integrate a service (e.g. Formspree, Resend) for real
+   messages.
+6. **Theme and language are not persisted** across reloads (theme follows the OS on each visit).
+7. **`contactModal.title` in Indonesian is English** ("Let's Work Together"), as in the old site.
+8. **GitHub chart** is an `<img>` from `ghchart.rshah.org`; there is no fallback if the service is
+   down.
+9. **Canonical / og:url** point to `https://imamnura.com/` while the website channel in the data
+   is `imamnura.online`; confirm which domain is live.
 
 ---
 
 ## Deployment
 
-Currently deployed at **https://imamnura.online**. The build output is `dist/` from `pnpm build`. Deployment method is not tracked in this repository (likely Vercel, Netlify, or similar static host).
-
-No CI/CD pipeline is configured in this repo.
+Static build in `dist/` (`pnpm build`). No CI/CD pipeline is configured in this repository.
