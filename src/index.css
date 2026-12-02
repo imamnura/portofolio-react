@@ -2,13 +2,27 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Uchiha brutalism tokens: washi paper, sumi ink, Sharingan red */
+/*
+ * Palette: ivory #F4F0E7, beige #E9E5DA, charcoal #17191B, graphite #25292C,
+ * orange #FF6038, lime #B6FF6A, muted gray #92938E.
+ * Legacy Uchiha tokens (paper, blood, ...) stay until the old components are removed.
+ */
 :root {
+  /* Agentic Frontier (light: ivory surface, charcoal ink) */
+  --surface: #f4f0e7;
+  --surface-2: #e9e5da;
+  --ink: #17191b;
+  --ink-soft: #25292c;
+  --accent: #ff6038;
+  --signal: #b6ff6a;
+  --muted: #92938e;
+  --line: color-mix(in srgb, #17191b 18%, transparent);
+  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+
+  /* Legacy */
   --paper: #f3ede1;
   --paper-2: #e6dcc8;
   --card: #fffaf0;
-  --ink: #0b0b0b;
-  --ink-soft: #3d3a36;
   --shadow: #0b0b0b;
   --blood: #d10f1f;
   --blood-deep: #7a0a12;
@@ -17,28 +31,42 @@
 }
 
 .dark {
+  --surface: #17191b;
+  --surface-2: #25292c;
+  --ink: #f4f0e7;
+  --ink-soft: #e9e5da;
+  --line: color-mix(in srgb, #f4f0e7 18%, transparent);
+
+  /* Legacy */
   --paper: #0f0d0d;
   --paper-2: #1a1616;
   --card: #1c1818;
-  --ink: #f3ede1;
-  --ink-soft: #b9b0a2;
   --shadow: #d10f1f;
   color-scheme: dark;
 }
 
 @theme inline {
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-accent: var(--accent);
+  --color-signal: var(--signal);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+
+  /* Legacy */
   --color-paper: var(--paper);
   --color-paper-2: var(--paper-2);
   --color-card: var(--card);
-  --color-ink: var(--ink);
-  --color-ink-soft: var(--ink-soft);
   --color-blood: var(--blood);
   --color-blood-deep: var(--blood-deep);
   --color-leaf: var(--leaf);
-  --font-display: "Archivo Black", "Arial Black", Impact, sans-serif;
-  --font-body: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --font-jp: "Noto Serif JP", "Yu Mincho", "Hiragino Mincho ProN", serif;
+
+  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 html {
@@ -48,7 +76,7 @@ html {
 body {
   margin: 0;
   overflow-x: hidden;
-  background-color: var(--paper);
+  background-color: var(--surface);
   color: var(--ink);
   font-family: var(--font-body);
 }
@@ -63,8 +91,36 @@ body {
 }
 
 :focus-visible {
-  outline: 3px solid var(--blood);
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
+}
+
+/* --- Agentic Frontier utilities ---------------------------------------- */
+@utility border-thick {
+  border: 3px solid var(--ink);
+}
+
+@utility shadow-hard {
+  box-shadow: 6px 6px 0 0 var(--ink);
+}
+
+@utility bg-grid {
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+@utility bg-noise {
+  background-image: var(--noise);
+  background-size: 120px 120px;
+}
+
+@utility focus-ring {
+  &:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+  }
 }
 
 /* --- Brutal boxes: thick border + hard offset shadow ------------------- */
