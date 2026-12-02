@@ -9,6 +9,8 @@ type SplitTextProps = {
   as?: "h1" | "h2" | "p" | "span";
   className?: string;
   delay?: number;
+  /** BCP 47 language of the text when it differs from the page language (WCAG 3.1.2). */
+  lang?: string;
 };
 
 export function SplitText({
@@ -17,13 +19,14 @@ export function SplitText({
   as = "span",
   className,
   delay = 0,
+  lang,
 }: SplitTextProps) {
   const reduced = usePrefersReducedMotion();
   const Tag = as;
   const tokens = by === "word" ? text.split(/\s+/).filter(Boolean) : Array.from(text);
 
   return (
-    <Tag className={className}>
+    <Tag className={className} lang={lang}>
       <span className="sr-only">{text}</span>
       <span aria-hidden="true">
         {tokens.map((token, i) => {

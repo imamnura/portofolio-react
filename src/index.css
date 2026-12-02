@@ -15,6 +15,8 @@
   --accent: #ff6038;
   --signal: #b6ff6a;
   --muted: #92938e;
+  /* Theme-independent charcoal: text on accent/signal fills and the modal backdrop. */
+  --charcoal: #17191b;
   --line: color-mix(in srgb, #17191b 18%, transparent);
   /*
    * Focus ring. Orange on ivory is only 2.64:1 (WCAG 1.4.11 needs 3:1), so the light theme rings
@@ -61,6 +63,7 @@
   --color-signal: var(--signal);
   --color-muted: var(--muted);
   --color-line: var(--line);
+  --color-charcoal: var(--charcoal);
 
   --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
@@ -81,7 +84,7 @@ body {
 
 ::selection {
   background: var(--accent);
-  color: #17191b;
+  color: var(--charcoal);
 }
 
 :focus-visible {

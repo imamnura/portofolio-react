@@ -16,7 +16,7 @@ const fieldClass =
   "focus-ring w-full border-thick bg-surface-2 px-4 py-3 text-ink outline-none transition-shadow focus:shadow-hard disabled:opacity-60";
 
 export function ContactModal({ onClose, contactStatus, onSubmit }: ContactModalProps) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const titleId = useId();
   const nameId = useId();
   const emailId = useId();
@@ -42,6 +42,8 @@ export function ContactModal({ onClose, contactStatus, onSubmit }: ContactModalP
       <div className="flex items-start justify-between gap-4">
         <h3
           id={titleId}
+          // The Indonesian dictionary keeps this title in English.
+          lang={lang === "id" ? "en" : undefined}
           className="font-display text-3xl font-bold uppercase leading-none tracking-tight md:text-4xl"
         >
           {t.contactModal.title}
@@ -55,7 +57,7 @@ export function ContactModal({ onClose, contactStatus, onSubmit }: ContactModalP
         <div role="status" className="flex flex-col items-center py-12 text-center">
           <span
             aria-hidden="true"
-            className="mb-6 flex h-20 w-20 items-center justify-center border-thick bg-signal text-[#17191b] shadow-hard"
+            className="mb-6 flex h-20 w-20 items-center justify-center border-thick bg-signal text-charcoal shadow-hard"
           >
             <CheckCircle size={40} />
           </span>

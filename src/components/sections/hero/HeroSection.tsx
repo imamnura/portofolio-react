@@ -146,6 +146,8 @@ export function HeroSection({ ready = true, core }: HeroSectionProps) {
               key={ready ? "live" : "standby"}
               as="h1"
               text={t.hero2.tagline}
+              // The Indonesian dictionary keeps the tagline in English (brand line).
+              lang="en"
               delay={0.15}
               className="max-w-[14ch] font-display text-[clamp(2.4rem,12vw,4.5rem)] font-extrabold uppercase leading-[0.88] tracking-[-0.035em] [text-shadow:3px_3px_0_var(--surface)] sm:text-[clamp(3.5rem,9.5vw,6rem)] lg:text-[clamp(4rem,6.4vw,8rem)]"
             />

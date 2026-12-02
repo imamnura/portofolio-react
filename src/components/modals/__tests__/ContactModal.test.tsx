@@ -44,6 +44,19 @@ describe("ContactModal — idle state", () => {
     expect(screen.getByRole("heading", { name: t.title })).toBeInTheDocument();
   });
 
+  it("marks the English-only title lang=en in the Indonesian view (WCAG 3.1.2)", () => {
+    renderModal("idle", { lang: "id" });
+    expect(screen.getByRole("heading", { name: DICT.id.contactModal.title })).toHaveAttribute(
+      "lang",
+      "en",
+    );
+  });
+
+  it("does not mark the title when the UI is English", () => {
+    renderModal("idle");
+    expect(screen.getByRole("heading", { name: t.title })).not.toHaveAttribute("lang");
+  });
+
   it("renders required name, email and message fields", () => {
     renderModal("idle");
     expect(screen.getByLabelText(t.name)).toBeRequired();

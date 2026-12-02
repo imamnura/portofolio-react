@@ -1,5 +1,5 @@
 /// <reference types="node" />
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const css = readFileSync("src/index.css", "utf8").toLowerCase();
@@ -11,6 +11,23 @@ describe("design tokens", () => {
       expect(css).toContain(hex);
     },
   );
+
+  it("defines a theme-independent --charcoal token exposed as a Tailwind colour", () => {
+    expect(css).toMatch(/--charcoal:\s*#17191b/);
+    expect(css).toContain("--color-charcoal: var(--charcoal)");
+    // ::selection paints through the token, not a raw hex.
+    expect(css).toMatch(/::selection\s*\{[^}]*color:\s*var\(--charcoal\)/);
+  });
+
+  it("uses no raw charcoal hex as a Tailwind arbitrary value in components", () => {
+    const files = readdirSync("src/components", { recursive: true, encoding: "utf8" }).filter(
+      (f) => /\.tsx$/.test(f) && !f.includes("__tests__"),
+    );
+    for (const f of files) {
+      const src = readFileSync(`src/components/${f}`, "utf8").toLowerCase();
+      expect(src, f).not.toMatch(/\[#17191b\]/);
+    }
+  });
 
   it("defines :root and .dark blocks", () => {
     expect(css).toMatch(/:root\s*\{/);

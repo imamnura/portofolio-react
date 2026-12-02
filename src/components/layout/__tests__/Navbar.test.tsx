@@ -93,6 +93,20 @@ describe("Navbar", () => {
     );
   });
 
+  it("keeps the open mobile menu links inside the main navigation landmark", async () => {
+    wrap(<Navbar />);
+    await userEvent.click(screen.getByRole("button", { name: "Open menu" }));
+    const nav = screen.getByRole("navigation", { name: "Main navigation" });
+    const menu = document.getElementById("mobile-menu");
+    expect(menu).not.toBeNull();
+    expect(nav).toContainElement(menu);
+    expect(screen.getAllByRole("navigation")).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "Close menu" })).toHaveAttribute(
+      "aria-controls",
+      "mobile-menu",
+    );
+  });
+
   it("returns focus to the toggle when Escape closes the menu", async () => {
     wrap(<Navbar />);
     await userEvent.click(screen.getByRole("button", { name: "Open menu" }));

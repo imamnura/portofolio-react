@@ -19,6 +19,16 @@ describe("SplitText", () => {
     expect(screen.getAllByText("I ORCHESTRATE")).toHaveLength(1);
   });
 
+  it("applies lang to the wrapper element when given (WCAG 3.1.2)", () => {
+    render(<SplitText text="I ORCHESTRATE" as="h1" lang="en" />);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveAttribute("lang", "en");
+  });
+
+  it("omits the lang attribute by default", () => {
+    render(<SplitText text="I ORCHESTRATE" as="h1" />);
+    expect(screen.getByRole("heading", { level: 1 })).not.toHaveAttribute("lang");
+  });
+
   it("hides the visual token layer from assistive tech", () => {
     const { container } = render(<SplitText text="I ORCHESTRATE" />);
     const hidden = container.querySelector("[aria-hidden='true']");

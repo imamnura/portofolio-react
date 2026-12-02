@@ -33,6 +33,15 @@ describe("HeroSection", () => {
     expect(en.hero2.tagline).toBe("I DON'T JUST WRITE CODE. I ORCHESTRATE INTELLIGENCE.");
   });
 
+  it("marks the English tagline lang=en in the Indonesian view (WCAG 3.1.2)", () => {
+    render(
+      <LangProvider initial="id">
+        <HeroSection />
+      </LangProvider>,
+    );
+    expect(screen.getByRole("heading", { level: 1 })).toHaveAttribute("lang", "en");
+  });
+
   it("has a primary CTA to #archives and a secondary CTA to #connect", () => {
     wrap(<HeroSection />);
     expect(screen.getByRole("link", { name: new RegExp(en.hero2.ctaProjects) })).toHaveAttribute(

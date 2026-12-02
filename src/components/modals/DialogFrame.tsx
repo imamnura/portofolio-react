@@ -80,7 +80,7 @@ export function DialogFrame({
       transition={{ duration: 0.2 }}
       onMouseDown={onBackdropMouseDown}
       onClick={onBackdropClick}
-      className="fixed inset-0 z-[80] flex items-start justify-center overflow-y-auto bg-[#17191b]/80 p-3 sm:items-center sm:p-6"
+      className="fixed inset-0 z-[80] flex items-start justify-center overflow-y-auto bg-charcoal/80 p-3 sm:items-center sm:p-6"
     >
       <motion.div
         ref={ref}
