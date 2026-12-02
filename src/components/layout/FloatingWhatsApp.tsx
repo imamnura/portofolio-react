@@ -20,19 +20,53 @@ export function FloatingWhatsApp({
 
   useEffect(() => {
     if (typeof window.IntersectionObserver === "undefined" || !selectors) return;
-    const targets = Array.from(document.querySelectorAll(selectors));
-    if (targets.length === 0) return;
+    const tracked = new Set<Element>();
     const onScreen = new Set<Element>();
-    const observer = new IntersectionObserver((entries) => {
+    const io = new IntersectionObserver((entries) => {
       for (const entry of entries) {
+        if (!tracked.has(entry.target)) continue;
         if (entry.isIntersecting) onScreen.add(entry.target);
         else onScreen.delete(entry.target);
       }
       setHidden(onScreen.size > 0);
     });
-    for (const el of targets) observer.observe(el);
+
+    // Targets may mount later (lazy sections) or disappear, so re-sync with the DOM.
+    const sync = () => {
+      const current = new Set(Array.from(document.querySelectorAll(selectors)));
+      for (const el of Array.from(tracked)) {
+        if (current.has(el)) continue;
+        io.unobserve(el);
+        tracked.delete(el);
+        onScreen.delete(el);
+      }
+      for (const el of current) {
+        if (tracked.has(el)) continue;
+        tracked.add(el);
+        io.observe(el);
+      }
+      setHidden(onScreen.size > 0);
+    };
+    sync();
+
+    let frame = 0;
+    const mo =
+      typeof window.MutationObserver === "undefined"
+        ? undefined
+        : new MutationObserver(() => {
+            if (frame) return;
+            frame = window.requestAnimationFrame(() => {
+              frame = 0;
+              sync();
+            });
+          });
+    mo?.observe(document.body, { childList: true, subtree: true });
+
     return () => {
-      observer.disconnect();
+      mo?.disconnect();
+      if (frame) window.cancelAnimationFrame(frame);
+      frame = 0;
+      io.disconnect();
       setHidden(false);
     };
   }, [selectors]);
