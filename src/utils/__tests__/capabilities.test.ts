@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { canRender3D, detectEnv, type Env } from "../capabilities";
 
 const good: Env = { webgl: true, reducedMotion: false, coarsePointer: false, width: 1440 };
@@ -19,9 +19,29 @@ describe("canRender3D", () => {
 });
 
 describe("detectEnv", () => {
-  it("does not throw in jsdom without WebGL", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("does not throw and reports no WebGL when context is unavailable", () => {
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
     const env = detectEnv();
     expect(env.webgl).toBe(false);
     expect(typeof env.width).toBe("number");
+  });
+
+  it("reports WebGL when a context is available and releases it", () => {
+    const loseContext = vi.fn();
+    const gl = { getExtension: vi.fn(() => ({ loseContext })) };
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(
+      gl as unknown as RenderingContext,
+    );
+    expect(detectEnv().webgl).toBe(true);
+    expect(loseContext).toHaveBeenCalled();
+  });
+
+  it("tolerates a stub context without getExtension", () => {
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(
+      {} as unknown as RenderingContext,
+    );
+    expect(detectEnv().webgl).toBe(true);
   });
 });

@@ -18,7 +18,15 @@ export function canRender3D(env: Env): boolean {
 function hasWebGL(): boolean {
   try {
     const canvas = document.createElement("canvas");
-    return Boolean(canvas.getContext("webgl2") || canvas.getContext("webgl"));
+    const gl = (canvas.getContext("webgl2") ||
+      canvas.getContext("webgl")) as WebGLRenderingContext | null;
+    if (!gl) return false;
+    try {
+      gl.getExtension?.("WEBGL_lose_context")?.loseContext();
+    } catch {
+      // probe release is best-effort
+    }
+    return true;
   } catch {
     return false;
   }
