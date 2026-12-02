@@ -1,12 +1,10 @@
 import { Menu, Moon, Sun, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { NAV_SECTIONS } from "../../constants/sections";
 import { useActiveSection } from "../../hooks/useActiveSection";
 import { useLang } from "../../hooks/useLang";
 import { useTheme } from "../../hooks/useTheme";
 import { MagneticButton } from "../ui/MagneticButton";
-
-const CONNECT_HREF = `#${"connect"}`;
 
 const controlClass =
   "focus-ring inline-flex h-10 min-w-10 items-center justify-center border-thick bg-surface px-2 font-mono text-xs font-bold uppercase text-ink transition-colors hover:bg-surface-2";
@@ -16,14 +14,24 @@ export function Navbar() {
   const { isDark, toggle } = useTheme();
   const active = useActiveSection(NAV_SECTIONS);
   const [open, setOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      toggleRef.current?.focus();
+    };
+    const onClick = (e: MouseEvent) => {
+      if (e.target instanceof Element && e.target.closest("#mobile-menu a")) setOpen(false);
     };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    document.addEventListener("click", onClick);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("click", onClick);
+    };
   }, [open]);
 
   const linkClass = (id: string) =>
@@ -86,6 +94,7 @@ export function Navbar() {
             aria-label={open ? t.a11y.closeMenu : t.a11y.openMenu}
             aria-expanded={open}
             aria-controls="mobile-menu"
+            ref={toggleRef}
             onClick={() => setOpen((o) => !o)}
             className={`${controlClass} md:hidden`}
           >
@@ -102,7 +111,6 @@ export function Navbar() {
                 <a
                   href={`#${id}`}
                   aria-current={active === id ? "true" : undefined}
-                  onClick={() => setOpen(false)}
                   className="focus-ring block py-3 font-display text-xl font-bold text-ink"
                 >
                   {t.nav2[id as keyof typeof t.nav2]}
@@ -111,8 +119,7 @@ export function Navbar() {
             ))}
             <li>
               <a
-                href={CONNECT_HREF}
-                onClick={() => setOpen(false)}
+                href="#connect"
                 className="focus-ring mt-2 block border-thick bg-accent px-4 py-3 text-center font-mono text-sm font-bold uppercase text-ink"
               >
                 {t.nav2.connect}

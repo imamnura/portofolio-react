@@ -84,4 +84,24 @@ describe("Navbar", () => {
       "false",
     );
   });
+
+  it("returns focus to the toggle when Escape closes the menu", async () => {
+    wrap(<Navbar />);
+    await userEvent.click(screen.getByRole("button", { name: "Open menu" }));
+    const link = document.querySelector('#mobile-menu a[href="#operator"]') as HTMLElement;
+    link.focus();
+    expect(document.activeElement).toBe(link);
+    await userEvent.keyboard("{Escape}");
+    const toggle = screen.getByRole("button", { name: "Open menu" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(document.activeElement).toBe(toggle);
+  });
+
+  it("does not steal focus on Escape while the menu is closed", async () => {
+    wrap(<Navbar />);
+    const lang = screen.getByRole("button", { name: "Switch language" });
+    lang.focus();
+    await userEvent.keyboard("{Escape}");
+    expect(document.activeElement).toBe(lang);
+  });
 });
