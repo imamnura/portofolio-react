@@ -235,6 +235,10 @@ export const DICT = {
     },
     records2: {
       hint: "Setiap angka disertai konteks pengukurannya.",
+      countersTitle: "Dalam angka",
+      textTitle: "Dampak terukur",
+      githubTitle: "Kontribusi GitHub",
+      githubDesc: "Aktivitas coding harian saya di GitHub",
     },
     connect2: {
       headline: "Mari bangun sesuatu yang cerdas bersama.",
@@ -479,6 +483,10 @@ export const DICT = {
     },
     records2: {
       hint: "Every figure comes with the context it was measured in.",
+      countersTitle: "By the numbers",
+      textTitle: "Measured impact",
+      githubTitle: "GitHub Contributions",
+      githubDesc: "My daily coding activity on GitHub",
     },
     connect2: {
       headline: "Let's build something intelligent together.",
