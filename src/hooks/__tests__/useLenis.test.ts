@@ -31,7 +31,7 @@ describe("useLenis", () => {
 
   it("creates and cleans up when enabled", () => {
     const { unmount } = renderHook(() => useLenis(true));
-    expect(ctor).toHaveBeenCalledWith({ duration: 1.1 });
+    expect(ctor).toHaveBeenCalledWith({ duration: 1.1, anchors: true });
     expect(window.requestAnimationFrame).toHaveBeenCalled();
     unmount();
     expect(destroy).toHaveBeenCalled();

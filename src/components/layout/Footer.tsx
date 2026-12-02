@@ -6,7 +6,7 @@ import { LinkedinIcon } from "../icons/LinkedinIcon";
 import { WhatsAppIcon } from "../icons/WhatsAppIcon";
 
 const linkClass =
-  "focus-ring inline-flex h-11 w-11 items-center justify-center border-thick bg-surface text-ink transition-colors hover:bg-accent";
+  "focus-ring inline-flex h-11 w-11 items-center justify-center border-thick bg-surface text-ink transition-colors hover:bg-accent dark:hover:text-surface";
 
 export function Footer() {
   const { t } = useLang();

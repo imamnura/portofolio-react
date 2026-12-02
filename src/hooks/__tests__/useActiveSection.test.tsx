@@ -44,6 +44,26 @@ describe("useActiveSection", () => {
     expect(result.current).toBe("missions");
   });
 
+  it("clears the highlight when the active section leaves the band (e.g. hero/connect, or a jump)", () => {
+    const { result } = renderHook(() => useActiveSection(["operator", "missions"]));
+    const operator = document.getElementById("operator") as Element;
+    const missions = document.getElementById("missions") as Element;
+    const fire = (target: Element, isIntersecting: boolean) =>
+      act(() =>
+        callback(
+          [{ isIntersecting, target } as unknown as IntersectionObserverEntry],
+          {} as IntersectionObserver,
+        ),
+      );
+    fire(missions, true);
+    expect(result.current).toBe("missions");
+    // An unrelated section leaving does not clear it.
+    fire(operator, false);
+    expect(result.current).toBe("missions");
+    fire(missions, false);
+    expect(result.current).toBeNull();
+  });
+
   it("observes sections that mount after the hook (lazy-loaded sections)", async () => {
     const observed: Element[] = [];
     class TrackingIO {

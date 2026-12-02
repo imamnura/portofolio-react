@@ -21,7 +21,9 @@ export function SectionShell({ id, code, title, subtitle, children }: SectionShe
       <div className="mx-auto max-w-6xl">
         <Reveal>
           <div className="mb-4 flex items-center gap-3 font-mono text-xs uppercase tracking-widest text-ink-soft">
-            <span className="border-thick bg-accent px-2 py-0.5 text-ink">{code}</span>
+            <span className="border-thick bg-accent px-2 py-0.5 text-ink dark:text-surface">
+              {code}
+            </span>
             <span aria-hidden="true" className="h-0.5 flex-1 bg-line" />
             <span>{`SEC/${id}`}</span>
           </div>

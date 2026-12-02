@@ -15,7 +15,11 @@ export function useActiveSection(ids: readonly SectionId[]): SectionId | null {
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting) setActive(entry.target.id as SectionId);
+          const id = entry.target.id as SectionId;
+          if (entry.isIntersecting) setActive(id);
+          // Leaving the band (into the hero / connect, or after an instant jump) clears it, so a
+          // stale link never stays highlighted.
+          else setActive((current) => (current === id ? null : current));
         }
       },
       { rootMargin: "-40% 0px -55% 0px" },
