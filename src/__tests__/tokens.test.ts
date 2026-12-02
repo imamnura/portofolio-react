@@ -24,3 +24,18 @@ describe("design tokens", () => {
     },
   );
 });
+
+describe("index.html head", () => {
+  const html = readFileSync("index.html", "utf8");
+  const head = html.slice(html.indexOf("<head>") + 6, html.indexOf("</head>"));
+
+  it("has a meta description with non-empty content", () => {
+    expect(head).toMatch(/<meta\s+name="description"\s+content="[^"]+"\s*\/>/);
+  });
+
+  it("has no stray text nodes directly inside <head>", () => {
+    const stripped = head.replace(/<!--[\s\S]*?-->/g, "").replace(/<[^>]*>/g, "");
+    const noTitle = stripped.replace(/Imam Nur Arifin — Portfolio/, "");
+    expect(noTitle.trim()).toBe("");
+  });
+});
