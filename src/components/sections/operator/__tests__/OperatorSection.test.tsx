@@ -1,0 +1,97 @@
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import type { ReactNode } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { DATA, DICT } from "../../../../constants";
+import { LangProvider, useLang } from "../../../../hooks/useLang";
+
+const openCert = vi.fn();
+vi.mock("../../../../hooks/useModals", () => ({
+  useModals: () => ({ openCert }),
+}));
+
+import { OperatorSection } from "../OperatorSection";
+
+const en = DICT.en;
+
+function LangSwitch() {
+  const { setLang } = useLang();
+  return (
+    <button type="button" onClick={() => setLang("id")}>
+      switch-id
+    </button>
+  );
+}
+
+function wrap(ui: ReactNode) {
+  return render(<LangProvider initial="en">{ui}</LangProvider>);
+}
+
+describe("OperatorSection", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-03"));
+    openCert.mockClear();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("is a labelled #operator region", () => {
+    wrap(<OperatorSection />);
+    const region = screen.getByRole("region", { name: en.sections.operator.title });
+    expect(region).toHaveAttribute("id", "operator");
+  });
+
+  it("shows derived years of experience as 7+", () => {
+    wrap(<OperatorSection />);
+    expect(screen.getByText("7+")).toBeInTheDocument();
+    expect(screen.getByText(en.operator2.years)).toBeInTheDocument();
+  });
+
+  it("shows current role, company, education and location", () => {
+    wrap(<OperatorSection />);
+    const current = DATA.experiences[0];
+    expect(screen.getByText(current.role)).toBeInTheDocument();
+    expect(screen.getByText(current.company)).toBeInTheDocument();
+    expect(screen.getByText(/UNIKOM/)).toBeInTheDocument();
+    expect(screen.getAllByText(new RegExp(DATA.profile.location)).length).toBeGreaterThan(0);
+  });
+
+  it("switches the summary with the language", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    wrap(
+      <>
+        <LangSwitch />
+        <OperatorSection />
+      </>,
+    );
+    expect(screen.getByText(DATA.profile.summary.en)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "switch-id" }));
+    expect(screen.getByText(DATA.profile.summary.id)).toBeInTheDocument();
+    expect(screen.queryByText(DATA.profile.summary.en)).not.toBeInTheDocument();
+  });
+
+  it("renders every certification as a button that calls openCert", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    wrap(<OperatorSection />);
+    const group = screen.getByRole("list", { name: en.operator2.certifications });
+    const buttons = within(group).getAllByRole("button");
+    expect(buttons).toHaveLength(DATA.certifications.length);
+    await user.click(buttons[1]);
+    expect(openCert).toHaveBeenCalledWith(DATA.certifications[1]);
+  });
+
+  it("certification buttons are keyboard reachable and operable", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    wrap(<OperatorSection />);
+    const group = screen.getByRole("list", { name: en.operator2.certifications });
+    const first = within(group).getAllByRole("button")[0];
+    first.focus();
+    expect(first).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(openCert).toHaveBeenCalledWith(DATA.certifications[0]);
+    await user.tab();
+    expect(within(group).getAllByRole("button")[1]).toHaveFocus();
+  });
+});
