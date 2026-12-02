@@ -80,11 +80,7 @@ function Modals() {
           key="contact"
           contactStatus={contact.status}
           onSubmit={contact.submit}
-          onClose={() => {
-            if (contact.status === "submitting") return;
-            contact.dismiss();
-            closeAll();
-          }}
+          onClose={contact.requestClose}
         />
       ) : null}
     </AnimatePresence>

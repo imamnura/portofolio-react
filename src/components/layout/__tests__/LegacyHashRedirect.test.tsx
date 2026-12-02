@@ -99,6 +99,60 @@ describe("LegacyHashRedirect", () => {
     expect(lateSpy).not.toHaveBeenCalled();
   });
 
+  describe("after the web fonts swap in", () => {
+    let resolveFonts: () => void = () => {};
+    let top = 0;
+
+    beforeEach(() => {
+      const ready = new Promise<void>((resolve) => {
+        resolveFonts = resolve;
+      });
+      Object.defineProperty(document, "fonts", { configurable: true, value: { ready } });
+      top = 500;
+      (document.getElementById("archives") as HTMLElement).getBoundingClientRect = () =>
+        ({ top }) as DOMRect;
+    });
+    afterEach(() => {
+      Reflect.deleteProperty(document, "fonts");
+    });
+
+    it("re-scrolls once when the target moved", async () => {
+      window.location.hash = "#/projects";
+      render(<LegacyHashRedirect />);
+      expect(scrollSpy).toHaveBeenCalledTimes(1);
+      // The swap reflows the text above the section and pushes it down.
+      top = 540;
+      await act(async () => {
+        resolveFonts();
+        await Promise.resolve();
+      });
+      expect(scrollSpy).toHaveBeenCalledTimes(2);
+    });
+
+    it("does not re-scroll when the target stayed put", async () => {
+      window.location.hash = "#archives";
+      render(<LegacyHashRedirect />);
+      expect(scrollSpy).toHaveBeenCalledTimes(1);
+      await act(async () => {
+        resolveFonts();
+        await Promise.resolve();
+      });
+      expect(scrollSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it("does not re-scroll after unmount", async () => {
+      window.location.hash = "#/projects";
+      const { unmount } = render(<LegacyHashRedirect />);
+      unmount();
+      top = 540;
+      await act(async () => {
+        resolveFonts();
+        await Promise.resolve();
+      });
+      expect(scrollSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
   it("ignores unknown hashes", () => {
     window.location.hash = "#/nope";
     render(<LegacyHashRedirect />);

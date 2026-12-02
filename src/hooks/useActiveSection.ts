@@ -3,7 +3,8 @@ import type { SectionId } from "../constants/sections";
 
 /**
  * Id of the section crossing the middle band of the viewport. Sections may mount after the
- * hook (they are lazy-loaded), so a MutationObserver keeps the observed set in sync with the DOM.
+ * hook (they are lazy-loaded), so a MutationObserver keeps the observed set in sync with the DOM
+ * (throttled to one re-sync per animation frame).
  */
 export function useActiveSection(ids: readonly SectionId[]): SectionId | null {
   const [active, setActive] = useState<SectionId | null>(null);
@@ -40,10 +41,23 @@ export function useActiveSection(ids: readonly SectionId[]): SectionId | null {
       }
     };
     sync();
-    const mutations = typeof MutationObserver === "undefined" ? null : new MutationObserver(sync);
+    // A lazy chunk rendering produces bursts of mutations; re-sync at most once per frame.
+    let frame = 0;
+    const mutations =
+      typeof MutationObserver === "undefined"
+        ? null
+        : new MutationObserver(() => {
+            if (frame) return;
+            frame = window.requestAnimationFrame(() => {
+              frame = 0;
+              sync();
+            });
+          });
     mutations?.observe(document.body, { childList: true, subtree: true });
     return () => {
       mutations?.disconnect();
+      if (frame) window.cancelAnimationFrame(frame);
+      frame = 0;
       observer.disconnect();
     };
   }, [key]);

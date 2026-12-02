@@ -14,10 +14,16 @@ type ContactForm = {
   submit: (e: FormEvent<HTMLFormElement>) => void;
   /** The dialog was closed by the user: cancel the pending auto-close and reset after the exit. */
   dismiss: () => void;
+  /**
+   * The user asked to close the dialog (Esc, backdrop, close button). Ignored while the message
+   * is being sent; otherwise dismisses the flow and calls `onDone()` to close the dialog.
+   */
+  requestClose: () => void;
 };
 
 /**
- * Mock submit flow for the contact dialog (there is no backend). Every timer is tracked and
+ * Mock submit flow for the contact dialog (there is no backend). `onDone` closes the dialog: it
+ * runs after the success auto-close and on an accepted `requestClose`. Every timer is tracked and
  * cleared on unmount or dismiss, so nothing fires after the component is gone.
  */
 export function useContactForm(onDone: () => void): ContactForm {
@@ -73,5 +79,11 @@ export function useContactForm(onDone: () => void): ContactForm {
     later(reset, CONTACT_RESET_MS);
   }, [clearTimers, later, reset]);
 
-  return { status, submit, dismiss };
+  const requestClose = useCallback(() => {
+    if (status === "submitting") return;
+    dismiss();
+    onDoneRef.current();
+  }, [status, dismiss]);
+
+  return { status, submit, dismiss, requestClose };
 }

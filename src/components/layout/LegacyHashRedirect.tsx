@@ -16,13 +16,31 @@ const isSectionId = (value: string): value is SectionId =>
 export function LegacyHashRedirect() {
   useEffect(() => {
     let stopWaiting: (() => void) | null = null;
+    let disposed = false;
+
+    const documentTop = (el: Element) => el.getBoundingClientRect().top + window.scrollY;
+
+    /**
+     * Scrolls to the target, then once more after the web fonts have swapped in if that reflow
+     * moved it (the fallback font has different metrics). At most one extra scroll, no loop.
+     */
+    const scrollTo = (el: Element) => {
+      el.scrollIntoView();
+      const fonts = (document as Document & { fonts?: FontFaceSet }).fonts;
+      if (!fonts?.ready) return;
+      const before = documentTop(el);
+      fonts.ready.then(() => {
+        if (disposed || !el.isConnected) return;
+        if (Math.abs(documentTop(el) - before) > 1) el.scrollIntoView();
+      });
+    };
 
     const scrollWhenReady = (id: SectionId) => {
       stopWaiting?.();
       stopWaiting = null;
       const el = document.getElementById(id);
       if (el) {
-        el.scrollIntoView();
+        scrollTo(el);
         return;
       }
       if (typeof MutationObserver === "undefined") return;
@@ -30,7 +48,7 @@ export function LegacyHashRedirect() {
         const target = document.getElementById(id);
         if (!target) return;
         stop();
-        target.scrollIntoView();
+        scrollTo(target);
       });
       const timeout = window.setTimeout(() => stop(), WAIT_LIMIT_MS);
       const stop = () => {
@@ -60,6 +78,7 @@ export function LegacyHashRedirect() {
     };
     window.addEventListener("hashchange", onHashChange);
     return () => {
+      disposed = true;
       window.removeEventListener("hashchange", onHashChange);
       stopWaiting?.();
     };

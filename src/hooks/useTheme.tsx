@@ -3,7 +3,7 @@ import {
   type ReactNode,
   useCallback,
   useContext,
-  useEffect,
+  useLayoutEffect,
   useMemo,
   useState,
 } from "react";
@@ -20,11 +20,19 @@ function prefersDark(): boolean {
   }
 }
 
+/**
+ * Theme state on `<html>`: `.dark` or `.light`. Before JS runs, index.css paints the OS
+ * preference via `@media (prefers-color-scheme: dark) { :root:not(.light) }`, so a dark-preferring
+ * user never sees a light frame. The explicit class then takes over (set in the layout phase, so
+ * also before the first React paint); `.light` is what lets a manual toggle beat a dark OS.
+ */
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [isDark, setIsDark] = useState<boolean>(prefersDark);
 
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", isDark);
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle("dark", isDark);
+    root.classList.toggle("light", !isDark);
   }, [isDark]);
 
   const toggle = useCallback(() => setIsDark((d) => !d), []);
