@@ -57,6 +57,15 @@ Anti-goals (failure even if it "works")
 Palette: ivory `#F4F0E7`, beige `#E9E5DA`, charcoal `#17191B`, graphite `#25292C`, electric orange `#FF6038`,
 acid lime `#B6FF6A`, muted gray `#92938E`. Light theme = ivory surface/charcoal ink; dark theme = charcoal
 surface/ivory ink (the existing toggle stays). Orange/lime only for interactive highlights and status.
+
+> **Palette revision (2026-12-03, owner feedback).** The orange/lime/ivory scheme above is superseded by a
+> blue one; token names are unchanged. Light: surface `#F3F6FC`, surface-2 `#E4EAF6`, ink `#0B1220`,
+> ink-soft `#162033`, accent (electric blue) `#2B55F5`, on-accent `#F3F6FC`. Dark: surface `#0B1220`,
+> surface-2 `#162033`, ink `#F3F6FC`, ink-soft `#E4EAF6`, accent `#6F8CFF`, on-accent `#0B1220`. Both:
+> signal (cyan) `#35D4FF`, muted `#7C879C`, charcoal (navy) `#0B1220`. Blue for interactive highlights and
+> large display text, cyan for status only; no orange anywhere. Hierarchy revision: the owner's name is the
+> h1 and the tagline a secondary paragraph. Motion revision: a navbar Motion control (Auto / On / Off)
+> overrides the OS reduced-motion preference. Contrast table: `plans/qa-report.md`.
 Typography: oversized display face, a body face with strong contrast, monospace for metadata/coordinates;
 fonts self-hosted or loaded with `display=swap`; exact families are the builder's call. Thick borders, hard
 shadows, minimal radius, technical annotations (coordinates, section codes, large numerals), subtle noise,

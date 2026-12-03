@@ -194,3 +194,154 @@ overlay and on aria-hidden numerals.
 | `pnpm test:run` | 47 files, 361 tests pass |
 | `pnpm test:coverage` | lines 98.40 % (statements 97.18, branches 93.32, functions 98.18); baseline 87.84 % |
 | `pnpm build` | initial JS 161.50 kB gzip (entry 97.12 + variants 60.97 + compiler-runtime 3.41; budget 171 kB); CoreScene async chunk 246.74 kB gzip; CSS 13.47 kB gzip |
+
+---
+
+# Blue revision (owner feedback) — QA addendum
+
+**Date:** 2026-12-03 · **Commits:** `c051840` palette, `9aded34` hero name h1, `6c63cba` Motion
+mode + chunk-failure fix, `ddcb07e` / `f29ed7b` motion pass, `ec63e91` caret fix. Same method as
+above: `pnpm build` + `pnpm preview`, headless Chrome 158 over CDP (scratch scripts, not committed),
+screenshots reviewed by eye and kept out of the repo. Everything above this line describes the
+original orange palette and is kept as history.
+
+Owner feedback: (1) replace the `#FF6038` orange theme with a blue combination; (2) the tagline
+is far too large and the name barely visible; (3) "no animation at all, it looks like an ordinary
+landing page".
+
+## Diagnosis: why the owner saw no animation
+
+Time series of the unchanged build at 1440 px (probe at 0.2 / 1 / 2 / 4 s, then each section):
+
+| Mode | What animated |
+| --- | --- |
+| `prefers-reduced-motion: no-preference`, first visit | boot overlay (lines 0 → 4, fades at ~1.5 s), headline mask reveal, orbit rings (120–160 s per turn: ~11° in 4 s, hard to notice), 2 pulse dots, scroll-hint bounce, Lenis, cursor, section fade-ups, counters (~298 → ~1,400) |
+| same, returning visitor in the same tab | as above minus the boot (`sessionStorage af:booted`, by design once per tab session) |
+| `prefers-reduced-motion: reduce` | **nothing**: 0 running animations at every sample, no boot, no Lenis, no cursor, counters final, static core, headline and reveals static |
+
+Conclusion: the site was designed to be completely still under `reduce`, and Windows reports
+`reduce` whenever Settings > Accessibility > Visual effects > **Animation effects** is off (common
+on work laptops and VMs). That is the most likely cause; visitors had no way to opt back in. With
+motion allowed, things did move, but slowly and subtly (the "ordinary landing page" feeling).
+
+Genuine bugs found and fixed while diagnosing:
+
+1. **Stagger delays were dead.** SplitText and Reveal passed `delay` through the `transition` prop,
+   but the variants define their own `transition`, which framer-motion gives priority. The probe
+   saw identical transforms on the first and last headline word; certification / archive delays
+   were no-ops too. Delays now live inside the variants (`fadeUpAfter`, `maskRevealStagger`).
+2. **Blank page on chunk failure.** The WebGL probe ran synchronously in the first render; with
+   SwiftShader the lazy section chunks in flight were cancelled (`net::ERR_ABORTED`) and, with no
+   error boundary, React unmounted everything: blank page in 3/3 runs (also 2/6 runs with CDP
+   network tracing even without WebGL). The probe now runs once at idle time, lazy imports are
+   retried (`retryImport`) and `SectionsBoundary` keeps hero / nav / footer with a reload notice.
+   After: core `live` and page intact 3/3; 0/8 blank pages.
+
+## Motion control
+
+`MotionProvider` (mode `system | on | off`, localStorage `af:motion`) is the single source of truth:
+`<html data-motion>`, framer `MotionConfig`, `usePrefersReducedMotion`, boot, Lenis, cursor, core
+gate, CSS `motion-on:` / `motion-off:` variants. Navbar control "Motion: Auto / On / Off"; a
+one-time hint for OS-reduce visitors offers "Turn Motion on".
+
+| Scenario (1440, browser) | Result |
+| --- | --- |
+| OS reduce, Auto | `data-motion=off`, hint shown, 0 running animations |
+| OS reduce → hint "Turn Motion on" | `data-motion=on`, 45 running animations at +0.6 s, Lenis + cursor on, orbits turning; persists after reload |
+| OS allows → navbar Auto → On → Off | `data-motion=off`, 0 running / 0 infinite animations at +2.6 s, Lenis and cursor gone; persists after reload |
+
+## Motion pass (Motion on), measured
+
+Final build, 1440, returning visitor (`af:booted` set), samples after load:
+
+| Effect | Evidence |
+| --- | --- |
+| Name reveal, per character | at 0.6 s first char at y 3 px, last at y 117 px (stagger works); settled by 1 s |
+| Tagline typing + caret | 0/51 characters visible at 0.6 s, 51/51 at 1 s; caret blinks then hides |
+| Grid drift | translate 0.9 → 8.5 → 15.9 → 25.5 px at 0.6 / 1 / 2 / 4 s |
+| Orbits | decor rotated ~103° by 4 s (50 s per turn) |
+| Tech marquee | translateX −95 → −2,727 px from 0.6 to 4 s; pauses on hover / focus / button / off screen |
+| Floating labels | translateY oscillates (−0.5 → −2.3 px) |
+| Running animations | 111 at 0.6 s (entrance), 11 infinite loops afterwards |
+| Section headings | word mask reveal on first view (first word 0.33 → 1, last word still 0 at +150 ms) |
+| Section number ticker | digit column at −24 / −36 / −48 / −72 / −84 px (02 … 07) |
+| Arsenal cards | 0/49 → 19/49 popped (the rest below the fold) |
+| Missions spine | `scaleY(0.18)` at the section top, grows with scroll |
+| Scroll progress bar | `scaleX` 0 → 0.08 → 0.20 → 0.39 → 0.82 → 0.95 per section |
+| Counters | ~90 → ~1,385 within 1.8 s |
+
+Under `reduce` (Auto) and under Motion Off: every row above is static (0 running animations, no
+transforms, counters final); the progress bar still tracks scroll (position indicator). Under
+`reduce` + Motion On: 106 running animations at 0.6 s, same effects as above.
+
+## Responsive + theme review (final build)
+
+1440 × 900, 1024 × 768, 768 × 1024, 390 × 844, light and dark, hero + every section:
+
+| Width | scrollWidth = innerWidth | h1 (name) | Tagline | Text under the WhatsApp button |
+| --- | --- | --- | --- | --- |
+| 1440 | yes | 124 px, 2 lines | 46 px, 2 lines | none |
+| 1024 | yes | 88 px, 2 lines | 37.5 px, 2 lines | none |
+| 768 | yes | 100 px, 2 lines | 32 px, 2 lines | none |
+| 390 | yes | 58.5 px, 2 lines | 24 px, 2 lines | none |
+
+One h1 everywhere, no console errors. Fixed during review: the typing caret wrapped onto its own
+line under the tagline (now inside the last sentence). Motion control: "Motion: Auto" at ≥ 1280,
+state only at 390–767 and 1024–1279, icon only at 768–1023 (room for the nav links).
+
+## Contrast audit (blue palette, computed)
+
+| Theme | Pair (fg / bg) | Hex | Ratio | Needs | Result | Where |
+| --- | --- | --- | --- | --- | --- | --- |
+| light | ink on surface | #0B1220 / #F3F6FC | 17.30 | 4.5 | PASS | body text, headings, name line 1 |
+| light | ink-soft on surface | #162033 / #F3F6FC | 15.06 | 4.5 | PASS | secondary text, tagline sentence 1 |
+| light | ink on surface-2 | #0B1220 / #E4EAF6 | 15.51 | 4.5 | PASS | cards, panels |
+| light | ink-soft on surface-2 | #162033 / #E4EAF6 | 13.50 | 4.5 | PASS | secondary text on cards |
+| light | surface on ink | #F3F6FC / #0B1220 | 17.30 | 4.5 | PASS | inverted chips, boot overlay, marquee band |
+| light | on-accent on accent | #F3F6FC / #2B55F5 | 5.21 | 4.5 | PASS | CTAs, code badges, hint button, `::selection` |
+| light | accent on surface | #2B55F5 / #F3F6FC | 5.21 | 4.5 | PASS | name line 2 (display), nav underline |
+| light | accent on surface-2 | #2B55F5 / #E4EAF6 | 4.68 | 4.5 | PASS | accent bars on cards |
+| light | navy on signal | #0B1220 / #35D4FF | 10.71 | 4.5 | PASS | contact success tile |
+| light | focus ring on surface / surface-2 | #2B55F5 | 5.21 / 4.68 | 3 | PASS | `--focus` = accent |
+| light | focus ring on the marquee band | #F3F6FC / #0B1220 | 17.30 | 3 | PASS | `--focus` overridden to surface |
+| light | GitHub chart blue on navy | #2B55F5 / #0B1220 | 3.32 | 3 | PASS | chart squares in dark theme |
+| light | muted on surface | #7C879C / #F3F6FC | 3.34 | 3 | PASS | offline status square (non-text) |
+| light | signal on surface | #35D4FF / #F3F6FC | 1.61 | exempt | n/a | ink-bordered, labelled status squares |
+| dark | ink on surface | #F3F6FC / #0B1220 | 17.30 | 4.5 | PASS | |
+| dark | ink-soft on surface | #E4EAF6 / #0B1220 | 15.51 | 4.5 | PASS | |
+| dark | ink on surface-2 | #F3F6FC / #162033 | 15.06 | 4.5 | PASS | |
+| dark | ink-soft on surface-2 | #E4EAF6 / #162033 | 13.50 | 4.5 | PASS | |
+| dark | surface on ink | #0B1220 / #F3F6FC | 17.30 | 4.5 | PASS | inverted chips, marquee band |
+| dark | on-accent on accent | #0B1220 / #6F8CFF | 6.13 | 4.5 | PASS | CTAs, badges |
+| dark | accent on surface / surface-2 | #6F8CFF | 6.13 / 5.33 | 4.5 | PASS | name line 2, bars |
+| dark | signal on navy | #35D4FF / #0B1220 | 10.71 | 4.5 | PASS | boot log line, chips |
+| dark | focus ring on surface / surface-2 | #6F8CFF | 6.13 / 5.33 | 3 | PASS | |
+| dark | focus ring on the marquee band | #0B1220 / #F3F6FC | 17.30 | 3 | PASS | without the override it would be 2.82 (fixed by design) |
+
+The proposed accent `#2F5BFF` reached only 4.28:1 on surface-2, so it was darkened to `#2B55F5`.
+Navy text on the blue accent would be 3.62:1, so every accent fill uses `--on-accent` instead
+(`tokens.test.ts` forbids `bg-accent … text-ink`). The test computes all text pairs above.
+
+## Lighthouse (mobile, simulated throttling), final build
+
+`npx --yes lighthouse@12`, headless Chrome, `http://localhost:4184/` (not added to the project).
+
+| Run | Perf | A11y | BP | SEO | FCP | LCP | TBT | CLS |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 88 | 100 | 100 | 100 | 2.3 s | 2.9 s | 260 ms | 0 |
+| 2 | 92 | 100 | 100 | 100 | 2.3 s | 2.8 s | 120 ms | 0 |
+| 3 | 88 | 100 | 100 | 100 | 2.3 s | 2.8 s | 250 ms | 0 |
+
+Targets met (Performance ≥ 85, Accessibility ≥ 95, CLS 0). TBT rose from 70–120 ms to 120–260 ms
+(more entrance animation work on the main thread during load: per-character spans, marquee). LCP
+element is now the tagline paragraph.
+
+## Gate (blue revision)
+
+| Check | Result |
+| --- | --- |
+| `pnpm lint` | clean |
+| `pnpm exec tsc -b` | clean |
+| `pnpm test:run` (twice) | 57 files, 483 tests pass, both runs |
+| `pnpm test:coverage` | lines 98.88 % (statements 97.63, branches 93.81, functions 98.02); baseline 87.84 % |
+| `pnpm build` | initial JS 166.44 kB gzip (entry 100.75 + framer 62.27 + jsx-runtime 3.42; budget 171 kB); CoreScene async 246.75 kB; CSS 14.23 kB; no chunk-size warning |

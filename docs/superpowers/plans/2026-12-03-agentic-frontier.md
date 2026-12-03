@@ -16,6 +16,7 @@
 - New dependencies only: `three`, `@react-three/fiber`, `lenis`, `@fontsource-variable/*`. Cursor, tilt, magnetic effects hand-written.
 - Top-level folders preserved: `components/ constants/ types/ utils/ pages/`; `hooks/` is added (spec §6.5). `pages/` is emptied and removed in Task 16.
 - Palette (verbatim): ivory `#F4F0E7`, beige `#E9E5DA`, charcoal `#17191B`, graphite `#25292C`, orange `#FF6038`, lime `#B6FF6A`, muted gray `#92938E`. Light = ivory surface / charcoal ink; dark = charcoal surface / ivory ink. Orange/lime only for interactive highlights and status.
+  - **Palette revision (2026-12-03):** superseded by the blue palette, same token names: light surface `#F3F6FC` / surface-2 `#E4EAF6` / ink `#0B1220` / ink-soft `#162033` / accent `#2B55F5`; dark surface `#0B1220` / surface-2 `#162033` / ink `#F3F6FC` / ink-soft `#E4EAF6` / accent `#6F8CFF`; signal `#35D4FF`, muted `#7C879C`, charcoal `#0B1220`, new `--on-accent` (`#F3F6FC` light, `#0B1220` dark). See the spec §6.1 note and the QA report.
 - Sections and ids, in order: `hero`, `operator`, `arsenal`, `missions`, `archives`, `records`, `connect`.
 - Telkom Indonesia: "Nov 2020 - Okt 2025" / "Nov 2020 - Oct 2025". Bluebird Group: "Jan 2026 - Sekarang" / "Jan 2026 - Present".
 - Never publish the "Catatan untuk Imam (hapus sebelum dipublikasikan)" note from the Bluebird files. No invented stats, screenshots or achievements. No "AI-Assisted Development" group (no data).
