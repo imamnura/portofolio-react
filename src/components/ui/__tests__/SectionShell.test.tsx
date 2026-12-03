@@ -49,4 +49,31 @@ describe("SectionShell", () => {
       restore();
     }
   });
+
+  it("draws its section rule in when scrolled into view (starts collapsed)", () => {
+    const { container } = render(
+      <SectionShell id="arsenal" code="03" title="Engineering Arsenal">
+        <p>body</p>
+      </SectionShell>,
+    );
+    const rule = container.querySelector("[data-section-rule]") as HTMLElement;
+    expect(rule).toHaveAttribute("aria-hidden", "true");
+    expect(rule.style.transform).toBe("scaleX(0)");
+    expect(rule.className).not.toContain("animate-");
+  });
+
+  it("shows a static full-width rule under reduced motion", () => {
+    const restore = mockMatchMedia(["prefers-reduced-motion"]);
+    try {
+      const { container } = render(
+        <SectionShell id="arsenal" code="03" title="Engineering Arsenal">
+          <p>body</p>
+        </SectionShell>,
+      );
+      const rule = container.querySelector("[data-section-rule]") as HTMLElement;
+      expect(rule.style.transform).toBe("");
+    } finally {
+      restore();
+    }
+  });
 });

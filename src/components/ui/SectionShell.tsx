@@ -1,5 +1,8 @@
+import { motion } from "framer-motion";
 import { type ReactNode, useId } from "react";
 import type { SectionId } from "../../constants/sections";
+import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
+import { EASE_OUT } from "../../motion/easing";
 import { CodeTicker } from "./CodeTicker";
 import { Reveal } from "./Reveal";
 import { SplitText } from "./SplitText";
@@ -14,6 +17,7 @@ type SectionShellProps = {
 
 export function SectionShell({ id, code, title, subtitle, children }: SectionShellProps) {
   const headingId = useId();
+  const reduced = usePrefersReducedMotion();
   return (
     <section
       id={id}
@@ -26,10 +30,20 @@ export function SectionShell({ id, code, title, subtitle, children }: SectionShe
             <span className="border-thick bg-accent px-2 py-0.5 text-on-accent">
               <CodeTicker code={code} />
             </span>
-            <span
-              aria-hidden="true"
-              className="h-0.5 flex-1 origin-left bg-line motion-on:animate-[draw-x_1.1s_cubic-bezier(0.22,1,0.36,1)_both]"
-            />
+            {reduced ? (
+              <span aria-hidden="true" data-section-rule className="h-0.5 flex-1 bg-line" />
+            ) : (
+              // Draws in from the left the first time the header scrolls into view.
+              <motion.span
+                aria-hidden="true"
+                data-section-rule
+                className="h-0.5 flex-1 origin-left bg-line"
+                initial={{ scaleX: 0 }}
+                whileInView={{ scaleX: 1 }}
+                viewport={{ once: true, margin: "-10% 0px" }}
+                transition={{ duration: 1.1, ease: EASE_OUT, delay: 0.15 }}
+              />
+            )}
             <span>{`SEC/${id}`}</span>
           </div>
         </Reveal>

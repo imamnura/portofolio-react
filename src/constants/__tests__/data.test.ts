@@ -94,9 +94,15 @@ describe("DATA.projects", () => {
       expect(project.descId, `project[${i}].descId`).toBeTruthy();
       expect(project.tags.length, `project[${i}] should have tags`).toBeGreaterThan(0);
       expect(project.images.length, `project[${i}] should have images`).toBeGreaterThan(0);
-      expect(project.gradient, `project[${i}].gradient`).toBeTruthy();
       expect(project.demoUrl, `project[${i}].demoUrl`).toBeTruthy();
     });
+  });
+
+  it("carries no legacy styling fields (the old orange / amber gradients are gone)", () => {
+    for (const project of DATA.projects) {
+      expect(project).not.toHaveProperty("gradient");
+      expect(project).not.toHaveProperty("shadow");
+    }
   });
 
   it("project images are valid URLs or placeholders", () => {

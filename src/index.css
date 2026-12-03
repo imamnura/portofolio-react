@@ -143,13 +143,6 @@ body {
   }
 }
 
-/* Section rules draw in from the left (SectionShell). */
-@keyframes draw-x {
-  from {
-    transform: scaleX(0);
-  }
-}
-
 /* Hero grid drifts one cell diagonally, then loops seamlessly (the layer overhangs one cell). */
 @keyframes grid-drift {
   to {

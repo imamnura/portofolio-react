@@ -18,7 +18,7 @@ type HeroSectionProps = {
   /**
    * False while the boot overlay is playing; defaults to true. Secondary elements (strip, role,
    * tagline, core, intro, CTAs, status) stay at opacity 0 until it is true, and the name (h1)
-   * replays its reveal when it flips. The name itself is never held back.
+   * plays its reveal when it flips (same DOM nodes, no remount). The name stays in the DOM.
    *
    * Contract: a parent that passes `ready` must initialise it with `shouldSkipBoot()` (from
    * ./BootSequence) and set it true in BootSequence's `onDone`, e.g.
@@ -76,7 +76,8 @@ export function HeroSection({ ready = true, core }: HeroSectionProps) {
   // Loops (grid drift, orbits, floating labels) pause while the hero is scrolled away.
   useOffscreenPause(section);
   // Remount the reveals when Motion is switched on, so the visitor sees the effect at once.
-  const replay = `${ready ? "live" : "standby"}-${reduced ? "still" : "moving"}`;
+  // `ready` does not remount them: it only switches their animation from hidden to show.
+  const replay = reduced ? "still" : "moving";
 
   const enter = (variants: Variants, delay = 0) =>
     reduced
@@ -130,10 +131,12 @@ export function HeroSection({ ready = true, core }: HeroSectionProps) {
       </div>
 
       <div className="relative mx-auto flex min-h-[calc(100svh-4rem)] max-w-7xl flex-col px-4 pt-6 pb-6 sm:px-6 lg:px-8 lg:pt-8">
-        {/* Metadata strip (decorative: the section name is already the region label). */}
+        {/* Metadata strip (decorative: the section name is already the region label). It sits
+            above the orbital decor (z-10) and its coordinate labels have a surface background, so
+            a satellite passing behind them can never swallow a glyph (it hid the minus at 1024). */}
         <motion.div
           aria-hidden="true"
-          className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-ink-soft"
+          className="relative z-10 flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-ink-soft"
           {...enter(rise, 0.05)}
         >
           <span className="border-thick bg-accent px-2 py-0.5 text-on-accent">
@@ -141,8 +144,8 @@ export function HeroSection({ ready = true, core }: HeroSectionProps) {
           </span>
           <span className="text-ink">{t.sections.hero.title}</span>
           <span className="h-0.5 min-w-6 flex-1 bg-line" />
-          <span className="hidden md:inline">LAT -6.2088 / LON 106.8456</span>
-          <span className="hidden sm:inline">SEC/hero</span>
+          <span className="hidden bg-surface px-1 md:inline">LAT -6.2088 / LON 106.8456</span>
+          <span className="hidden bg-surface px-1 sm:inline">SEC/hero</span>
         </motion.div>
 
         {/*
@@ -155,6 +158,7 @@ export function HeroSection({ ready = true, core }: HeroSectionProps) {
             {/* The name is the h1 and the dominant element; it is never hidden, only revealed. */}
             <HeroName
               key={replay}
+              play={ready}
               name={DATA.profile.name}
               delay={0.1}
               className="font-display text-[clamp(3.25rem,15vw,5.75rem)] font-extrabold uppercase leading-[0.86] tracking-[-0.04em] text-ink [text-shadow:3px_3px_0_var(--surface)] sm:text-[clamp(5rem,13vw,7.5rem)] lg:text-[clamp(5.5rem,8.6vw,10rem)]"
@@ -172,6 +176,7 @@ export function HeroSection({ ready = true, core }: HeroSectionProps) {
             <motion.div {...enter(rise, 0.5)}>
               <HeroTagline
                 key={replay}
+                play={ready}
                 text={t.hero2.tagline}
                 delay={0.6}
                 className="mt-6 max-w-[26ch] font-display text-[clamp(1.375rem,1rem+2.1vw,3rem)] font-bold uppercase leading-[1.04] tracking-[-0.02em] text-ink-soft [text-shadow:2px_2px_0_var(--surface)] sm:mt-8"
@@ -191,7 +196,7 @@ export function HeroSection({ ready = true, core }: HeroSectionProps) {
               Below sm the floating WhatsApp button (56 px + 16 px inset) sits over the end of
               these lines on first view, so the text keeps a right-hand lane clear of it.
             */}
-            <p className="max-w-md border-l-[3px] border-ink pr-[4.5rem] pl-4 text-base leading-relaxed text-ink-soft sm:pr-0 sm:text-lg">
+            <p className="max-w-md border-l-[3px] border-ink pr-[4.5rem] pl-4 text-base leading-relaxed text-ink-soft [text-shadow:0_0_3px_var(--surface),0_0_6px_var(--surface)] sm:pr-0 sm:text-lg">
               {t.hero2.intro}
             </p>
             <div className="mt-6 flex flex-wrap gap-4">

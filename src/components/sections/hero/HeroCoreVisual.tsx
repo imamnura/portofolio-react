@@ -32,10 +32,12 @@ export function HeroCoreVisual({ core, parallax, enter }: HeroCoreVisualProps) {
       className="relative -mt-2 mr-[-12%] ml-auto w-[min(84vw,24rem)] sm:mr-0 sm:w-[min(64vw,28rem)] lg:col-start-6 lg:col-end-13 lg:row-start-1 lg:row-end-3 lg:m-0 lg:w-[min(100%,38rem,70svh)] lg:self-center lg:justify-self-end"
       {...enter}
     >
+      {/* The decor bleeds 22 % past the core; from 1024 to 1279 px the core is large next to the
+          text column, so it bleeds 12 % there to keep its satellites out of the copy. */}
       <motion.div
         aria-hidden="true"
         data-parallax="decor"
-        className="absolute -inset-[22%] -z-10"
+        className="absolute -inset-[22%] -z-10 lg:-inset-[12%] xl:-inset-[22%]"
         style={{ x: decorX, y: decorY }}
       >
         <OrbitalDecor className="absolute inset-0" />

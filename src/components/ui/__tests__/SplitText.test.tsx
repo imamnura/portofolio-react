@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { SplitText } from "../SplitText";
 
@@ -67,5 +67,23 @@ describe("SplitText", () => {
   it("forwards an id to the wrapper (for aria-labelledby)", () => {
     render(<SplitText text="Records" as="h2" id="records-title" />);
     expect(screen.getByRole("heading", { level: 2 })).toHaveAttribute("id", "records-title");
+  });
+
+  // Regression: the per-token delay must live in the variant. Passed as a `transition` prop it
+  // was overridden by the variant's own transition and every token moved in lockstep.
+  it("staggers the tokens: the last word is still hidden when the first starts moving", async () => {
+    const words = "ONE TWO THREE FOUR FIVE SIX SEVEN EIGHT NINE TEN";
+    const { container } = render(<SplitText text={words} />);
+    const tokens = Array.from(
+      container.querySelectorAll<HTMLElement>("[aria-hidden='true'] span.overflow-hidden > span"),
+    );
+    expect(tokens).toHaveLength(10);
+    const first = tokens[0];
+    const last = tokens[tokens.length - 1];
+    await waitFor(() => expect(Number(first.style.opacity)).toBeGreaterThan(0), {
+      interval: 5,
+    });
+    expect(Number(last.style.opacity || 0)).toBe(0);
+    expect(last.style.transform).toContain("110%");
   });
 });

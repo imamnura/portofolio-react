@@ -8,6 +8,8 @@ type HeroNameProps = {
   /** Seconds before the first character starts its reveal. */
   delay?: number;
   className?: string;
+  /** False holds the characters at their hidden pose (same nodes); true plays the reveal. */
+  play?: boolean;
 };
 
 /** Seconds between two characters of the reveal. */
@@ -19,7 +21,7 @@ const CHAR_STAGGER = 0.035;
  * Screen readers get the plain name from an sr-only copy; the visual copy is split into
  * characters that slide up out of a mask, one after the other (static under reduced motion).
  */
-export function HeroName({ name, delay = 0, className = "" }: HeroNameProps) {
+export function HeroName({ name, delay = 0, className = "", play = true }: HeroNameProps) {
   const reduced = usePrefersReducedMotion();
   const words = name.split(/\s+/).filter(Boolean);
   const lines = words.length > 1 ? [words.slice(0, -1), words.slice(-1)] : [words];
@@ -62,7 +64,7 @@ export function HeroName({ name, delay = 0, className = "" }: HeroNameProps) {
                           variants={variants}
                           custom={offset + ci}
                           initial="hidden"
-                          animate="show"
+                          animate={play ? "show" : "hidden"}
                         >
                           {ch}
                         </motion.span>

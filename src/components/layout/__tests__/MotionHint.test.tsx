@@ -42,11 +42,22 @@ describe("MotionHint", () => {
     expect(screen.getByRole("button", { name: en.hintDismiss })).toBeInTheDocument();
   });
 
+  it("sits in a labelled region (landmark) with the message as the status", () => {
+    restore = mockMatchMedia(["prefers-reduced-motion"]);
+    renderHint();
+    const region = screen.getByRole("region", { name: en.hintRegion });
+    const status = screen.getByRole("status");
+    expect(region).toContainElement(status);
+    expect(status).toHaveTextContent(en.hint);
+    expect(region).toContainElement(screen.getByRole("button", { name: en.hintOn }));
+  });
+
   it("is bilingual", () => {
     restore = mockMatchMedia(["prefers-reduced-motion"]);
     renderHint("id");
     expect(screen.getByRole("status")).toHaveTextContent(DICT.id.motion.hint);
     expect(screen.getByRole("button", { name: DICT.id.motion.hintOn })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: DICT.id.motion.hintRegion })).toBeInTheDocument();
   });
 
   it("turns Motion on and goes away", async () => {

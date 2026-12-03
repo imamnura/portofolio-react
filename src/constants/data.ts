@@ -448,8 +448,6 @@ export const DATA: SiteData = {
       descEn:
         "Web projects for Telkom's Wholesale Service Division with landing page and management dashboard. The platform is designed to handle large-scale B2B transactions with a user-friendly interface. Key features include lead management, drag-and-drop boards for sales tracking, and quotation integration. The entire system has been optimized for fast page load performance and advanced accessibility, ensuring smooth company operations without significant technical hurdles.",
       tags: ["React", "Dashboard", "Tailwind CSS", "Redux", "Corporate API"],
-      gradient: "from-red-600 to-rose-900",
-      shadow: "shadow-red-900/20",
       demoUrl: "https://mycarrier.telkom.co.id",
       images: [
         "https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=2070&auto=format&fit=crop",
@@ -464,8 +462,6 @@ export const DATA: SiteData = {
       descEn:
         "Learning platform (Onboarding) for employees to understand company policies and guidelines. The system presents interactive educational materials including quizzes, instructional videos, and module completion progress. WebViews are embedded responsively so employees can learn via the company's mobile app, with a comprehensive dashboard for HR to monitor scores and engagement of new staff in real-time.",
       tags: ["React", "WebView", "LMS", "Context API", "SCSS"],
-      gradient: "from-blue-500 to-cyan-600",
-      shadow: "shadow-blue-900/20",
       demoUrl: "#",
       images: [
         "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=2070&auto=format&fit=crop",
@@ -479,8 +475,6 @@ export const DATA: SiteData = {
       descEn:
         "Interactive educational platform and practice materials for academic exam preparation (PKN STAN and CPNS). Provides thousands of nationwide TryOut question banks concurrently with an accurate real-time grading system. Built using Next.js to achieve outstanding SEO and page rendering speed, ensuring thousands of students can access it simultaneously without server performance degradation.",
       tags: ["Next.js", "EdTech", "Tailwind CSS", "Zustand", "Node.js"],
-      gradient: "from-amber-500 to-orange-600",
-      shadow: "shadow-orange-900/20",
       demoUrl: "https://stanbrain.com",
       images: [
         "https://images.unsplash.com/photo-1501504905252-473c47e087f8?q=80&w=2074&auto=format&fit=crop",
@@ -494,8 +488,6 @@ export const DATA: SiteData = {
       descEn:
         "National e-commerce system co-developed by Telkom & eBay for millions of users. Helping thousands of local SMEs sell and penetrate international markets. Prioritizes complex front-end optimization, considering the extremely high daily traffic volume. Involved refactoring Vue component architecture and SCSS to reduce load times and ensure lag-free user interfaces across various handheld devices.",
       tags: ["Vue.js", "E-Commerce", "SCSS", "Vuex", "High Traffic"],
-      gradient: "from-orange-600 to-red-600",
-      shadow: "shadow-red-900/20",
       demoUrl: "#",
       images: [
         "https://images.unsplash.com/photo-1563013544-824ae1b704d3?q=80&w=2070&auto=format&fit=crop",
@@ -509,8 +501,6 @@ export const DATA: SiteData = {
       descEn:
         "PHP & Laravel web-based system to facilitate administrative tasks and monitoring of daily work at PT Aetra Air Jakarta. Created to simplify the process for foremen and field workers in tracking tool inventory, attendance, and task reports. Equipped with complex role and permission management, as well as graphic-based reporting integration so top management can easily perform audits at the end of each month.",
       tags: ["PHP", "Laravel", "Management System", "Bootstrap", "MySQL"],
-      gradient: "from-sky-500 to-blue-700",
-      shadow: "shadow-sky-900/20",
       demoUrl: "#",
       images: [
         "https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?q=80&w=2076&auto=format&fit=crop",
@@ -524,8 +514,6 @@ export const DATA: SiteData = {
       descEn:
         "Creation and optimization of corporate landing pages for leading brands like Bebelac, Nutriclub, and SGM. The primary goal of these projects is achieving maximum Lighthouse scores (>95) to ensure the pages appear on the first page of search engines. Implemented using a 'Mobile First' approach, image asset compression (WebP), extensive lazy loading, and precise meta tag embedding for marketing analytic needs.",
       tags: ["HTML5/CSS3", "JavaScript", "SEO", "Performance", "WebP"],
-      gradient: "from-purple-600 to-indigo-800",
-      shadow: "shadow-purple-900/20",
       demoUrl: "#",
       images: [
         "https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?q=80&w=2069&auto=format&fit=crop",

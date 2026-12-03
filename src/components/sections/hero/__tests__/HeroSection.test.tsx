@@ -195,6 +195,22 @@ describe("HeroSection ready contract", () => {
     await waitFor(() => expect(introWrapper().style.opacity).toBe("1"));
   });
 
+  it("does not remount the name or the tagline when ready flips (no double mount)", () => {
+    const { container, rerender } = wrap(<HeroSection ready={false} />);
+    const nameChar = container.querySelector("[data-name-char]");
+    const typedChar = container.querySelector("[data-type-char]");
+    expect(nameChar).not.toBeNull();
+    expect(typedChar).not.toBeNull();
+    rerender(
+      <LangProvider initial="en">
+        <HeroSection ready />
+      </LangProvider>,
+    );
+    expect(container.querySelector("[data-name-char]")).toBe(nameChar);
+    expect(container.querySelector("[data-type-char]")).toBe(typedChar);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveAccessibleName(DATA.profile.name);
+  });
+
   it("reveals everything when ready is omitted", async () => {
     wrap(<HeroSection />);
     await waitFor(() => expect(introWrapper().style.opacity).toBe("1"));

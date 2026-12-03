@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { mockMatchMedia } from "../../../../test/mockMedia";
 import { HeroName } from "../HeroName";
@@ -41,6 +41,19 @@ describe("HeroName", () => {
     expect(container.querySelectorAll("[data-name-char]")).toHaveLength("ImamNur".length);
   });
 
+  // Regression: per-character delays inside the variant (see SplitText's stagger test).
+  it("staggers the characters: the last is still hidden when the first starts moving", async () => {
+    const { container } = render(<HeroName name="Imam Nur Arifin" />);
+    const chars = Array.from(container.querySelectorAll<HTMLElement>("[data-name-char]"));
+    const first = chars[0];
+    const last = chars[chars.length - 1];
+    await waitFor(() => expect(Number(first.style.opacity)).toBeGreaterThan(0), {
+      interval: 5,
+    });
+    expect(Number(last.style.opacity || 0)).toBe(0);
+    expect(last.style.transform).toContain("110%");
+  });
+
   it("renders static characters under reduced motion", () => {
     restore = mockMatchMedia(["prefers-reduced-motion"]);
     const { container } = render(<HeroName name="Imam Nur" />);
@@ -57,6 +70,17 @@ describe("HeroTagline", () => {
   });
   const TAGLINE = "I DON'T JUST WRITE CODE. I ORCHESTRATE INTELLIGENCE.";
 
+  it("puts each sentence on its own line and keeps a one-letter first word with the next", () => {
+    const { container } = render(<HeroTagline text={TAGLINE} />);
+    const lines = container.querySelectorAll("[data-tagline-line]");
+    expect(lines).toHaveLength(2);
+    for (const line of lines) expect(line).toHaveClass("block");
+    // No orphan "I" at the end of a line: "I" + no-break space + next word.
+    expect(lines[1].textContent?.trim().startsWith("I\u00a0ORCHESTRATE")).toBe(true);
+    // The accessible copy stays exact and is read once.
+    expect(screen.getAllByText(TAGLINE)).toHaveLength(1);
+  });
+
   it("splits the line after each full stop", () => {
     expect(splitSentences(TAGLINE)).toEqual([
       "I DON'T JUST WRITE CODE.",
@@ -70,7 +94,10 @@ describe("HeroTagline", () => {
     const p = container.querySelector("p[data-hero-tagline]");
     expect(p).toHaveAttribute("lang", "en");
     expect(screen.getAllByText(TAGLINE)).toHaveLength(1);
-    expect(p?.querySelector("[aria-hidden='true']")?.textContent).toBe(TAGLINE);
+    // Visual copy: same text, with a no-break space binding "I" to the next word.
+    expect(p?.querySelector("[aria-hidden='true']")?.textContent?.replace(/\u00a0/g, " ")).toBe(
+      TAGLINE,
+    );
   });
 
   it("types itself out character by character behind an aria-hidden caret", () => {
@@ -83,8 +110,18 @@ describe("HeroTagline", () => {
     expect(caret.closest("[aria-hidden='true']")).not.toBeNull();
     // On the closing sentence line (a block from sm), not on a line of its own.
     expect(caret.parentElement?.textContent).toContain("INTELLIGENCE.");
+    // Out of the flow: it can never wrap onto a line of its own (it did at 390 px).
+    expect(caret).toHaveClass("absolute");
     expect(caret.className).toContain("motion-on:animate-[caret");
     expect(caret.style.animationDelay).toBe(`${(0.5 + TAGLINE.length * 0.022).toFixed(2)}s`);
+  });
+
+  it("starts the caret blink only once the tagline plays", () => {
+    const { container, rerender } = render(<HeroTagline text={TAGLINE} play={false} />);
+    const caret = () => container.querySelector("[data-caret]") as HTMLElement;
+    expect(caret().className).not.toContain("animate-[caret");
+    rerender(<HeroTagline text={TAGLINE} play />);
+    expect(caret().className).toContain("motion-on:animate-[caret");
   });
 
   it("renders the sentences statically under reduced motion", () => {
@@ -92,6 +129,8 @@ describe("HeroTagline", () => {
     const { container } = render(<HeroTagline text={TAGLINE} />);
     expect(container.querySelectorAll("[data-type-char]")).toHaveLength(0);
     expect(container.querySelector("[data-caret]")).toBeNull();
-    expect(container.querySelector("[aria-hidden='true']")?.textContent).toBe(TAGLINE);
+    expect(
+      container.querySelector("[aria-hidden='true']")?.textContent?.replace(/\u00a0/g, " "),
+    ).toBe(TAGLINE);
   });
 });

@@ -58,8 +58,6 @@ export type Project = {
   descId: string;
   descEn: string;
   tags: string[];
-  gradient: string;
-  shadow: string;
   demoUrl: string;
   images: string[];
 };

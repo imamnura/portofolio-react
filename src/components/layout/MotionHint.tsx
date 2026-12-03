@@ -36,13 +36,15 @@ export function MotionHint() {
   };
 
   return (
-    <div
-      role="status"
+    <section
+      aria-label={t.motion.hintRegion}
       data-motion-hint
       className="fixed right-[5.5rem] bottom-4 left-4 z-40 border-thick bg-surface text-ink shadow-hard sm:top-[4.75rem] sm:right-4 sm:bottom-auto sm:left-auto sm:max-w-sm"
     >
       <div className="flex items-start gap-3 p-4">
-        <p className="m-0 flex-1 text-sm leading-relaxed">{t.motion.hint}</p>
+        <p role="status" className="m-0 flex-1 text-sm leading-relaxed">
+          {t.motion.hint}
+        </p>
         <button
           type="button"
           onClick={dismiss}
@@ -62,6 +64,6 @@ export function MotionHint() {
           {t.motion.hintOn}
         </button>
       </div>
-    </div>
+    </section>
   );
 }
