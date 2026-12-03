@@ -157,13 +157,6 @@ body {
   }
 }
 
-/* Tech ticker: the track holds two copies, so -50% lands exactly on the start of the second. */
-@keyframes marquee {
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
 /* Typing caret after the tagline: blinks a few times, then stays hidden. */
 @keyframes caret {
   0%,

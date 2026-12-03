@@ -11,7 +11,7 @@ mission-control interface: *"I don't just write code. I orchestrate intelligence
 - A lazy-loaded WebGL "intelligence core" in the hero (three.js + React Three Fiber) with a static
   SVG fallback for mobile, low-end devices, no WebGL and reduced motion.
 - Motion: boot sequence on the first visit of a session, name / tagline reveals, drifting grid,
-  orbiting decor with pointer parallax, a kinetic tech marquee, scroll progress bar, section-number
+  orbiting decor with pointer parallax, scroll progress bar, section-number
   ticker, heading and card reveals, a timeline spine that draws with scroll, Lenis smooth
   scrolling, a custom cursor on fine pointers, magnetic/tilt micro-interactions.
 - A navbar **Motion** control (Auto / On / Off, remembered) decides whether all of that runs:
@@ -60,7 +60,7 @@ pnpm test:coverage  # single run with V8 coverage (text + html in coverage/)
 ```
 src/
 ├── App.tsx                 # providers (Motion > Lang > Theme > Modals) + the single page
-│                           # (hero + marquee eager, other sections lazy, retried, behind an error boundary)
+│                           # (hero eager, other sections lazy, retried, behind an error boundary)
 ├── main.tsx                # entry: fonts, global CSS, <App/> (MotionConfig lives in MotionProvider)
 ├── index.css               # design tokens (light/dark), Tailwind theme, utilities
 ├── components/
@@ -68,7 +68,7 @@ src/
 │   ├── layout/             # Navbar, MotionToggle, MotionHint, ScrollProgress, SectionsBoundary,
 │   │                       # Footer, SkipLink, Cursor, FloatingWhatsApp, LegacyHashRedirect
 │   ├── modals/             # DialogFrame + Project / Certification / Contact dialogs
-│   ├── sections/<name>/    # hero, marquee (TechMarquee), operator, arsenal, missions, archives,
+│   ├── sections/<name>/    # hero, operator, arsenal, missions, archives,
 │   │                       # records, connect
 │   ├── three/              # IntelligenceCore (gate + lazy scene), CoreScene, CoreFallback
 │   └── ui/                 # SectionShell, SplitText, CodeTicker, Counter, Reveal, TiltCard, MagneticButton, ...

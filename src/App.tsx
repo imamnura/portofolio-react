@@ -13,7 +13,6 @@ import { ContactModal } from "./components/modals/ContactModal";
 import { ProjectModal } from "./components/modals/ProjectModal";
 import { BootSequence, shouldSkipBoot } from "./components/sections/hero/BootSequence";
 import { HeroSection } from "./components/sections/hero/HeroSection";
-import { TechMarquee } from "./components/sections/marquee/TechMarquee";
 import { IntelligenceCore } from "./components/three/IntelligenceCore";
 import { DATA } from "./constants";
 import { useContactForm } from "./hooks/useContactForm";
@@ -109,7 +108,6 @@ function Page() {
       <MotionHint />
       <main id="main" tabIndex={-1}>
         <HeroSection ready={booted} core={<IntelligenceCore />} />
-        <TechMarquee />
         <SectionsBoundary>
           <Suspense fallback={<SectionsSkeleton />}>
             <OperatorSection />
