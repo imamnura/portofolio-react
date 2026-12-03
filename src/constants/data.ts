@@ -259,6 +259,7 @@ export const DATA: SiteData = {
         {
           id: "finance",
           title: "Finance: Hutang Subcon & Finance Dashboard",
+          titleEn: "Finance: Subcontractor Payables & Finance Dashboard",
           summary: {
             id: "Finance Dashboard adalah shell untuk suite keuangan Bluebird (SSO, sidebar, routing berbasis RBAC) yang memuat @finance/hutang-subcon sebagai modul. Modul ini mengelola utang ke subkontraktor vehicle-care (vendor cuci dan perawatan armada) yang klaimnya berasal dari sistem Personalia.",
             en: "Finance Dashboard is the shell for Bluebird's finance suite (SSO, sidebar, RBAC routing) and loads @finance/hutang-subcon as a module. The module manages money owed to vehicle-care subcontractors (washing and maintenance vendors) whose claims originate in the Personalia system.",
@@ -580,6 +581,7 @@ export const DATA: SiteData = {
     },
     {
       title: "Dasar-dasar Desain UX",
+      titleEn: "UX Design Fundamentals",
       issuer: "Google",
       descId: "Konsep dasar User Experience (UX), empati pengguna, dan desain yang human-centric.",
       descEn:

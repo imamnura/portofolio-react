@@ -73,7 +73,6 @@ export function DialogFrame({
 
   return (
     <motion.div
-      data-lenis-prevent=""
       initial={reduced ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={reduced ? undefined : { opacity: 0 }}

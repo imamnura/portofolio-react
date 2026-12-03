@@ -113,7 +113,9 @@ describe("OperatorSection", () => {
     const buttons = within(group).getAllByRole("button");
     DATA.certifications.forEach((cert, i) => {
       expect(buttons[i]).not.toHaveAttribute("aria-label");
-      expect(buttons[i]).toHaveAccessibleName(`${en.a11y.viewCert}: ${cert.title} ${cert.issuer}`);
+      expect(buttons[i]).toHaveAccessibleName(
+        `${en.a11y.viewCert}: ${cert.titleEn ?? cert.title} ${cert.issuer}`,
+      );
     });
   });
 

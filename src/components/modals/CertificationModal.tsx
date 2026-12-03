@@ -30,7 +30,7 @@ export function CertificationModal({ cert, onClose }: CertificationModalProps) {
         id={titleId}
         className="mt-6 font-display text-2xl font-bold uppercase leading-tight wrap-break-word md:text-3xl"
       >
-        {cert.title}
+        {lang === "en" ? (cert.titleEn ?? cert.title) : cert.title}
       </h3>
       <p className="mt-3 inline-block bg-ink px-2 py-1 font-mono text-xs font-bold uppercase tracking-wider text-surface">
         {cert.issuer}

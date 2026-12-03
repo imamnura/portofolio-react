@@ -4,16 +4,14 @@ import { describe, expect, it } from "vitest";
 
 const css = readFileSync("src/index.css", "utf8").toLowerCase();
 
-/** Blue revision palette (light surface / navy ink, electric blue accent, cyan signal). */
+/** Neo-brutalism palette (light only: warm white / ink, one yellow accent, lavender signal). */
 const PALETTE = {
-  surface: "#f3f6fc",
-  surface2: "#e4eaf6",
-  navy: "#0b1220",
-  graphite: "#162033",
-  accent: "#2b55f5",
-  accentDark: "#6f8cff",
-  signal: "#35d4ff",
-  muted: "#7c879c",
+  surface: "#fafaf7",
+  surface2: "#f0efe8",
+  ink: "#111111",
+  accent: "#ffd23f",
+  signal: "#a78bfa",
+  muted: "#6b6b66",
 };
 
 const componentSources = () =>
@@ -27,15 +25,30 @@ describe("design tokens", () => {
   });
 
   it("carries no trace of the retired orange / lime / ivory palette", () => {
-    const retired = ["#ff6038", "#b6ff6a", "#f4f0e7", "#e9e5da", "#17191b", "#25292c", "#92938e"];
+    const retired = [
+      "#ff6038",
+      "#b6ff6a",
+      "#f4f0e7",
+      "#e9e5da",
+      "#17191b",
+      "#25292c",
+      "#92938e",
+      "#0b1220",
+      "#162033",
+      "#2b55f5",
+      "#6f8cff",
+      "#35d4ff",
+      "#f3f6fc",
+      "#e4eaf6",
+    ];
     for (const hex of retired) expect(css).not.toContain(hex);
     for (const [f, src] of componentSources()) {
       for (const hex of retired) expect(src, `${f} ${hex}`).not.toContain(hex);
     }
   });
 
-  it("defines a theme-independent --charcoal (navy) token exposed as a Tailwind colour", () => {
-    expect(css).toMatch(/--charcoal:\s*#0b1220/);
+  it("defines a theme-independent --charcoal (black) token exposed as a Tailwind colour", () => {
+    expect(css).toMatch(/--charcoal:\s*#111111/);
     expect(css).toContain("--color-charcoal: var(--charcoal)");
   });
 
@@ -51,37 +64,10 @@ describe("design tokens", () => {
     }
   });
 
-  it("no component pairs an accent fill with ink text (fails AA on blue)", () => {
-    for (const [f, src] of componentSources()) {
-      expect(src, f).not.toMatch(/bg-accent[^"`]*\btext-ink\b/);
-      expect(src, f).not.toContain("dark:text-surface");
-    }
-  });
-
-  it("defines :root and .dark blocks", () => {
+  it("defines a :root block and no dark theme", () => {
     expect(css).toMatch(/:root\s*\{/);
-    expect(css).toMatch(/\.dark\s*\{/);
-  });
-
-  it("paints dark tokens from the OS preference before JS runs, unless .light overrides it", () => {
-    const block = css.match(
-      /@media\s*\(prefers-color-scheme:\s*dark\)\s*\{\s*:root:not\(\.light\)\s*\{([^}]*)\}/,
-    );
-    expect(block).not.toBeNull();
-    const body = block?.[1] ?? "";
-    // Same values as the .dark block, so first paint and the hydrated theme match.
-    for (const decl of [
-      "--surface: #0b1220",
-      "--surface-2: #162033",
-      "--ink: #f3f6fc",
-      "--ink-soft: #e4eaf6",
-      "--accent: #6f8cff",
-      "--on-accent: #0b1220",
-      "--focus: #6f8cff",
-      "color-scheme: dark",
-    ]) {
-      expect(body).toContain(decl);
-    }
+    expect(css).not.toMatch(/\.dark\s*\{/);
+    expect(css).not.toContain("prefers-color-scheme");
   });
 
   describe("focus ring contrast (WCAG 1.4.11, >= 3:1 against the surfaces it sits on)", () => {
@@ -100,7 +86,7 @@ describe("design tokens", () => {
     const token = (body: string, name: string, fallback = "") =>
       body.match(new RegExp(`${name}:\\s*(#[0-9a-f]{6})`))?.[1] ?? fallback;
     const light = block(/:root\s*\{([^}]*)\}/);
-    const dark = block(/\n\.dark\s*\{([^}]*)\}/);
+    const _dark = block(/\n\.dark\s*\{([^}]*)\}/);
     const resolve = (body: string, name: string, base = light) =>
       token(body, name, token(base, name));
 
@@ -110,21 +96,18 @@ describe("design tokens", () => {
       for (const rule of rules) expect(rule).toContain("var(--focus)");
     });
 
-    it.each([
-      ["light", light],
-      ["dark", dark],
-    ])("%s: --focus has >= 3:1 against --surface and --surface-2", (_theme, body) => {
-      const focus = resolve(body, "--focus");
-      expect(focus).toMatch(/^#[0-9a-f]{6}$/);
-      expect(contrast(focus, resolve(body, "--surface"))).toBeGreaterThanOrEqual(3);
-      expect(contrast(focus, resolve(body, "--surface-2"))).toBeGreaterThanOrEqual(3);
-    });
+    it.each([["light", light]])(
+      "%s: --focus has >= 3:1 against --surface and --surface-2",
+      (_theme, body) => {
+        const focus = resolve(body, "--focus");
+        expect(focus).toMatch(/^#[0-9a-f]{6}$/);
+        expect(contrast(focus, resolve(body, "--surface"))).toBeGreaterThanOrEqual(3);
+        expect(contrast(focus, resolve(body, "--surface-2"))).toBeGreaterThanOrEqual(3);
+      },
+    );
 
     // Text pairs the components rely on (WCAG 1.4.3, 4.5:1 for normal text).
-    it.each([
-      ["light", light],
-      ["dark", dark],
-    ])("%s: text pairs reach 4.5:1", (_theme, body) => {
+    it.each([["light", light]])("%s: text pairs reach 4.5:1", (_theme, body) => {
       const v = (name: string) => resolve(body, name);
       const pairs: [string, string][] = [
         ["--ink", "--surface"],
@@ -133,9 +116,6 @@ describe("design tokens", () => {
         ["--ink-soft", "--surface-2"],
         ["--surface", "--ink"],
         ["--on-accent", "--accent"],
-        // Accent text (name highlight, links) sits on both surfaces.
-        ["--accent", "--surface"],
-        ["--accent", "--surface-2"],
       ];
       for (const [fg, bg] of pairs) {
         expect(contrast(v(fg), v(bg)), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
@@ -168,19 +148,14 @@ describe("index.html head", () => {
     ["name", "description"],
     ["property", "og:description"],
     ["name", "twitter:description"],
-  ] as const)("%s=%s states the Frontend Engineer positioning and the tagline", (attr, key) => {
+  ] as const)("%s=%s states the Frontend Engineer positioning", (attr, key) => {
     const content = metaContent(attr, key);
     expect(content).toContain("Frontend Engineer");
-    expect(content.toLowerCase()).toContain("i orchestrate intelligence");
   });
 
-  it("has a theme-color per color scheme matching the surface tokens", () => {
-    expect(head).toMatch(
-      /<meta\s+name="theme-color"\s+media="\(prefers-color-scheme: light\)"\s+content="#F3F6FC"\s*\/>/,
-    );
-    expect(head).toMatch(
-      /<meta\s+name="theme-color"\s+media="\(prefers-color-scheme: dark\)"\s+content="#0B1220"\s*\/>/,
-    );
+  it("has a single light theme-color matching the surface token", () => {
+    expect(head).toMatch(/<meta\s+name="theme-color"\s+content="#FAFAF7"\s*\/>/);
+    expect(head).not.toContain("prefers-color-scheme");
   });
 
   it.each(["bricolage-grotesque", "space-grotesk", "jetbrains-mono"])(

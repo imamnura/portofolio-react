@@ -9,9 +9,9 @@ import { MissionCard } from "./MissionCard";
 
 const EXPERIENCES = DATA.experiences;
 
-/** Decorative mission code derived from position: oldest is M-01, newest the highest. */
+/** Decorative job number derived from position: oldest is 01, newest the highest. */
 function missionCode(index: number) {
-  return `M-${String(EXPERIENCES.length - index).padStart(2, "0")}`;
+  return `${String(EXPERIENCES.length - index).padStart(2, "0")}`;
 }
 
 export function MissionsSection() {
@@ -28,21 +28,24 @@ export function MissionsSection() {
     <SectionShell id="missions" code={s.code} title={s.title} subtitle={s.subtitle}>
       <div ref={timeline} className="relative">
         {/* Faint full-height track, with the ink spine drawn over it. */}
-        <span aria-hidden="true" className="absolute top-0 bottom-0 left-4 w-1 bg-line md:left-8" />
+        <span
+          aria-hidden="true"
+          className="absolute top-0 bottom-0 left-4 hidden w-1 bg-line md:left-8 md:block"
+        />
         <span
           ref={spine}
           aria-hidden="true"
           data-mission-spine
-          className="absolute top-0 bottom-0 left-4 w-1 origin-top bg-ink md:left-8"
+          className="absolute top-0 bottom-0 left-4 hidden w-1 origin-top bg-ink md:left-8 md:block"
         />
         <ol>
           {EXPERIENCES.map((exp, i) => {
             const code = missionCode(i);
             return (
-              <li key={exp.id ?? exp.company} className="relative pb-12 pl-12 last:pb-0 md:pl-24">
+              <li key={exp.id ?? exp.company} className="relative pb-8 last:pb-0 md:pb-12 md:pl-24">
                 <span
                   aria-hidden="true"
-                  className={`absolute top-6 left-1.5 h-6 w-6 border-thick md:left-5.5 ${exp.current ? "bg-signal" : "bg-accent"}`}
+                  className={`absolute top-6 left-1.5 hidden h-6 w-6 border-thick md:left-5.5 md:block ${exp.current ? "bg-signal" : "bg-accent"}`}
                 />
                 <span
                   aria-hidden="true"
@@ -51,7 +54,7 @@ export function MissionsSection() {
                   {code}
                 </span>
                 <Reveal>
-                  <MissionCard experience={exp} code={code} />
+                  <MissionCard experience={exp} />
                 </Reveal>
               </li>
             );

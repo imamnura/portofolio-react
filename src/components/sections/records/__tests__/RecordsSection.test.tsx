@@ -1,9 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { DATA, DICT } from "../../../../constants";
 import { METRICS } from "../../../../constants/stats";
 import { LangProvider } from "../../../../hooks/useLang";
-import { ThemeProvider } from "../../../../hooks/useTheme";
 import { mockMatchMedia } from "../../../../test/mockMedia";
 import { RecordsSection } from "../RecordsSection";
 
@@ -12,9 +10,7 @@ let restore: () => void;
 function wrap(lang: "en" | "id" = "en") {
   return render(
     <LangProvider initial={lang}>
-      <ThemeProvider>
-        <RecordsSection />
-      </ThemeProvider>
+      <RecordsSection />
     </LangProvider>,
   );
 }
@@ -64,33 +60,6 @@ describe("RecordsSection (reduced motion)", () => {
     expect(text.indexOf("Passing tests")).toBeLessThan(text.indexOf("4,458"));
     expect(text.indexOf("4,458")).toBeLessThan(text.indexOf("Bluebird Reservation Web"));
     expect(within(item).queryByRole("progressbar")).toBeNull();
-  });
-
-  it("renders the GitHub chart with a11y attributes and a focusable scroll region", () => {
-    wrap();
-    const img = screen.getByRole("img", {
-      name: `${DATA.profile.githubUsername} — ${DICT.en.a11y.githubContributionChart}`,
-    });
-    expect(img).toHaveAttribute("loading", "lazy");
-    expect(img).toHaveAttribute("decoding", "async");
-    expect(img).toHaveAttribute("width");
-    expect(img).toHaveAttribute("height");
-    expect(img.getAttribute("src")).toContain(DATA.profile.githubUsername);
-    const region = screen.getByRole("region", { name: DICT.en.records2.githubTitle });
-    expect(region).toHaveAttribute("tabindex", "0");
-    expect(region).not.toHaveClass("invert");
-    const link = screen.getByRole("link", { name: `@${DATA.profile.githubUsername}` });
-    expect(link).toHaveAttribute("href", DATA.profile.github);
-    expect(link).toHaveAttribute("rel", "noopener noreferrer");
-  });
-
-  it("applies the invert filter to the chart in dark theme", () => {
-    restore();
-    restore = mockMatchMedia(["prefers-reduced-motion", "prefers-color-scheme: dark"]);
-    wrap();
-    expect(screen.getByRole("region", { name: DICT.en.records2.githubTitle })).toHaveClass(
-      "invert",
-    );
   });
 });
 

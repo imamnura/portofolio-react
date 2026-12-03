@@ -47,7 +47,6 @@ describe("DICT", () => {
       "slideOf",
       "mainNav",
       "whatsappContact",
-      "githubContributionChart",
     ];
     a11yKeys.forEach((key) => {
       expect(DICT.id.a11y).toHaveProperty(key);
@@ -81,7 +80,7 @@ describe("DICT", () => {
     });
 
     it("has all new top-level sections", () => {
-      for (const key of ["sections", "nav2", "hero2", "boot", "operator2", "arsenal2"]) {
+      for (const key of ["sections", "nav2", "hero2", "operator2", "arsenal2"]) {
         expect(DICT.id).toHaveProperty(key);
         expect(DICT.en).toHaveProperty(key);
       }
@@ -91,22 +90,22 @@ describe("DICT", () => {
       }
     });
 
-    it("has the exact tagline in both languages", () => {
-      const tagline = "I DON'T JUST WRITE CODE. I ORCHESTRATE INTELLIGENCE.";
-      expect(DICT.id.hero2.tagline).toBe(tagline);
-      expect(DICT.en.hero2.tagline).toBe(tagline);
+    it("has a tagline in both languages", () => {
+      expect(DICT.id.hero2.tagline.length).toBeGreaterThan(0);
+      expect(DICT.en.hero2.tagline.length).toBeGreaterThan(0);
+      expect(DICT.id.hero2.tagline).not.toBe(DICT.en.hero2.tagline);
     });
 
     it("has section codes and titles", () => {
       const ids = ["hero", "operator", "arsenal", "missions", "archives", "records", "connect"];
       const enTitles = [
-        "Mission Control",
-        "Operator Profile",
-        "Engineering Arsenal",
-        "Career Missions",
-        "Mission Archives",
-        "Performance Records",
-        "Establish Connection",
+        "Home",
+        "About Me",
+        "Tech Stack",
+        "Work Experience",
+        "Projects",
+        "Achievements",
+        "Get in Touch",
       ] as const;
       ids.forEach((id, i) => {
         const code = `0${i + 1}`;
@@ -120,9 +119,7 @@ describe("DICT", () => {
       });
     });
 
-    it("has status and boot arrays and arsenal categories", () => {
-      expect(DICT.id.hero2.status.length).toBeGreaterThan(0);
-      expect(DICT.id.boot.lines.length).toBeGreaterThan(0);
+    it("has arsenal categories", () => {
       for (const lang of [DICT.id, DICT.en]) {
         expect(Object.keys(lang.arsenal2.categories).sort()).toEqual(
           ["backend", "frontend", "infra", "quality", "tools"].sort(),
@@ -131,13 +128,7 @@ describe("DICT", () => {
           expect.arrayContaining(["headline", "body", "email", "copy", "copied"]),
         );
         expect(Object.keys(lang.a11y)).toEqual(
-          expect.arrayContaining([
-            "skipToContent",
-            "toggleTheme",
-            "toggleLang",
-            "openMenu",
-            "closeMenu",
-          ]),
+          expect.arrayContaining(["skipToContent", "toggleLang", "openMenu", "closeMenu"]),
         );
       }
     });

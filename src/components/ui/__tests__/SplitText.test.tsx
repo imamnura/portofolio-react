@@ -86,4 +86,14 @@ describe("SplitText", () => {
     expect(Number(last.style.opacity || 0)).toBe(0);
     expect(last.style.transform).toContain("110%");
   });
+
+  it("replays the reveal for new words when the text changes (language switch)", () => {
+    const { container, rerender } = render(<SplitText text="Tentang Saya" as="h2" />);
+    const layer = container.querySelector("h2 > span[aria-hidden='true']");
+    rerender(<SplitText text="About Me" as="h2" />);
+    const next = container.querySelector("h2 > span[aria-hidden='true']");
+    expect(next).not.toBe(layer);
+    expect(next).toHaveTextContent("About Me");
+    expect(screen.getAllByText("About Me")).toHaveLength(1);
+  });
 });

@@ -1,25 +1,15 @@
 import { render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
-import { BOOT_STORAGE_KEY } from "../components/sections/hero/BootSequence";
 import { DATA } from "../constants/data";
 import { DICT } from "../constants/dictionary";
 
-vi.mock("../components/three/CoreScene", () => ({ default: () => null }));
-vi.mock("lenis", () => ({
-  default: class {
-    raf() {}
-    destroy() {}
-  },
-}));
 // A section chunk that never loads (every retry fails), as when the browser cancels the fetch.
 vi.mock("../components/sections/records/RecordsSection", () => {
   throw new TypeError("Failed to fetch dynamically imported module");
 });
 
-beforeEach(() => {
-  window.sessionStorage.setItem(BOOT_STORAGE_KEY, "1");
-});
+beforeEach(() => {});
 
 afterEach(() => {
   window.sessionStorage.clear();

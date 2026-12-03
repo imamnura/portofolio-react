@@ -11,7 +11,7 @@ const isSectionId = (value: string): value is SectionId =>
  * Maps old `#/page` hashes onto the single-page section anchors and scrolls there. Also scrolls
  * to a plain `#section` hash on first load. Sections below the hero are lazy-loaded, so when the
  * target is not in the DOM yet it waits for it (MutationObserver) and scrolls once it appears.
- * Plain in-page hash changes are left to the browser / Lenis. Renders nothing.
+ * Plain in-page hash changes are left to the browser. Renders nothing.
  */
 export function LegacyHashRedirect() {
   useEffect(() => {

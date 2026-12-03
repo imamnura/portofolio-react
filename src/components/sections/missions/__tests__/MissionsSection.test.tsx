@@ -73,7 +73,7 @@ describe("MissionsSection", () => {
     expect(button).toHaveAttribute("aria-expanded", "true");
     expect(button).toHaveTextContent(DICT.en.missions2.collapse);
     expect(subHeading(areaTitle)).toBeInTheDocument();
-    for (const m of missions) expect(subHeading(m.title)).toBeInTheDocument();
+    for (const m of missions) expect(subHeading(m.titleEn ?? m.title)).toBeInTheDocument();
 
     await user.click(button);
     expect(button).toHaveAttribute("aria-expanded", "false");

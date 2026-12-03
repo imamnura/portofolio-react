@@ -5,7 +5,7 @@ import type { Certification } from "../../../types/portfolio";
 import { Reveal } from "../../ui/Reveal";
 
 export function CertificationGrid({ certifications }: { certifications: Certification[] }) {
-  const { t } = useLang();
+  const { lang, t } = useLang();
   const { openCert } = useModals();
 
   return (
@@ -37,7 +37,9 @@ export function CertificationGrid({ certifications }: { certifications: Certific
                 {/* Name = this prefix + the visible title and issuer (label in name). */}
                 <span className="sr-only">{`${t.a11y.viewCert}:`}</span>{" "}
                 <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-bold md:text-base">{cert.title}</span>{" "}
+                  <span className="block text-sm font-bold md:text-base">
+                    {lang === "en" ? (cert.titleEn ?? cert.title) : cert.title}
+                  </span>{" "}
                   <span className="font-mono text-xs uppercase text-ink-soft">{cert.issuer}</span>
                 </span>
                 <ChevronRight size={18} className="shrink-0" aria-hidden="true" />

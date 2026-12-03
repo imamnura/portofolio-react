@@ -5,6 +5,8 @@ export type Localized<T> = Record<Lang, T>;
 export type SubMission = {
   id: string;
   title: string;
+  /** English title when it differs from `title`. */
+  titleEn?: string;
   summary: Localized<string>;
   highlights: Localized<string[]>;
   stack: string[];
@@ -64,6 +66,8 @@ export type Project = {
 
 export type Certification = {
   title: string;
+  /** English title when it differs from `title`. */
+  titleEn?: string;
   issuer: string;
   descId: string;
   descEn: string;

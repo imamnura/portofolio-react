@@ -1,11 +1,9 @@
-import { Menu, Moon, Sun, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { NAV_SECTIONS } from "../../constants/sections";
 import { useActiveSection } from "../../hooks/useActiveSection";
 import { useLang } from "../../hooks/useLang";
-import { useTheme } from "../../hooks/useTheme";
 import { MagneticButton } from "../ui/MagneticButton";
-import { MotionToggle } from "./MotionToggle";
 import { ScrollProgress } from "./ScrollProgress";
 
 const controlClass =
@@ -13,7 +11,6 @@ const controlClass =
 
 export function Navbar() {
   const { lang, setLang, t } = useLang();
-  const { isDark, toggle } = useTheme();
   const active = useActiveSection(NAV_SECTIONS);
   const [open, setOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -38,11 +35,11 @@ export function Navbar() {
 
   const linkClass = (id: string) =>
     `focus-ring border-b-[3px] py-1 font-mono text-sm uppercase tracking-wider text-ink transition-colors ${
-      active === id ? "border-accent" : "border-transparent hover:border-line"
+      active === id ? "border-ink" : "border-transparent hover:border-line"
     }`;
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b-[3px] border-ink bg-surface/90 backdrop-blur">
+    <header className="fixed inset-x-0 top-0 z-50 border-b-[3px] border-ink bg-surface">
       <ScrollProgress />
       <nav aria-label={t.a11y.mainNav}>
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
@@ -75,20 +72,6 @@ export function Navbar() {
             >
               {lang === "id" ? "ID" : "EN"}
             </button>
-            <button
-              type="button"
-              aria-label={t.a11y.toggleTheme}
-              aria-pressed={isDark}
-              onClick={toggle}
-              className={controlClass}
-            >
-              {isDark ? (
-                <Sun size={16} aria-hidden="true" />
-              ) : (
-                <Moon size={16} aria-hidden="true" />
-              )}
-            </button>
-            <MotionToggle className={`${controlClass} gap-1.5 tracking-wider`} />
             <MagneticButton
               as="a"
               href="#connect"

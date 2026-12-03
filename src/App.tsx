@@ -1,27 +1,21 @@
 import { AnimatePresence } from "framer-motion";
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense } from "react";
 import { Cursor } from "./components/layout/Cursor";
 import { FloatingWhatsApp } from "./components/layout/FloatingWhatsApp";
 import { Footer } from "./components/layout/Footer";
 import { LegacyHashRedirect } from "./components/layout/LegacyHashRedirect";
-import { MotionHint } from "./components/layout/MotionHint";
 import { Navbar } from "./components/layout/Navbar";
 import { SectionsBoundary } from "./components/layout/SectionsBoundary";
 import { SkipLink } from "./components/layout/SkipLink";
 import { CertificationModal } from "./components/modals/CertificationModal";
 import { ContactModal } from "./components/modals/ContactModal";
 import { ProjectModal } from "./components/modals/ProjectModal";
-import { BootSequence, shouldSkipBoot } from "./components/sections/hero/BootSequence";
 import { HeroSection } from "./components/sections/hero/HeroSection";
-import { IntelligenceCore } from "./components/three/IntelligenceCore";
 import { DATA } from "./constants";
 import { useContactForm } from "./hooks/useContactForm";
 import { LangProvider } from "./hooks/useLang";
-import { useLenis } from "./hooks/useLenis";
 import { ModalsProvider, useModals } from "./hooks/useModals";
 import { MotionProvider } from "./hooks/useMotionPreference";
-import { usePrefersReducedMotion } from "./hooks/usePrefersReducedMotion";
-import { ThemeProvider } from "./hooks/useTheme";
 import { retryImport } from "./utils/retryImport";
 
 // Everything below the hero is split out so the first paint ships only the hero. The imports
@@ -93,21 +87,13 @@ function Modals() {
 }
 
 function Page() {
-  const [booted, setBooted] = useState(shouldSkipBoot);
-  const reduced = usePrefersReducedMotion();
-  const { project, cert, contactOpen } = useModals();
-  // Dialogs lock body scroll themselves; Lenis is paused meanwhile so the two never fight.
-  useLenis(!reduced && !project && !cert && !contactOpen);
-
   return (
     <>
       <SkipLink />
-      <BootSequence onDone={() => setBooted(true)} />
       <Cursor />
       <Navbar />
-      <MotionHint />
       <main id="main" tabIndex={-1}>
-        <HeroSection ready={booted} core={<IntelligenceCore />} />
+        <HeroSection />
         <SectionsBoundary>
           <Suspense fallback={<SectionsSkeleton />}>
             <OperatorSection />
@@ -131,11 +117,9 @@ export default function App() {
   return (
     <MotionProvider>
       <LangProvider>
-        <ThemeProvider>
-          <ModalsProvider>
-            <Page />
-          </ModalsProvider>
-        </ThemeProvider>
+        <ModalsProvider>
+          <Page />
+        </ModalsProvider>
       </LangProvider>
     </MotionProvider>
   );

@@ -70,7 +70,9 @@ export function SplitText({
       {reduced ? (
         <span aria-hidden="true">{content}</span>
       ) : (
-        <motion.span aria-hidden="true" {...layer}>
+        // Keyed by the text: a language switch remounts the layer, so the new words replay the
+        // reveal instead of staying at their hidden pose.
+        <motion.span key={text} aria-hidden="true" {...layer}>
           {content}
         </motion.span>
       )}

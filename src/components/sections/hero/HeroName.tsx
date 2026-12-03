@@ -39,7 +39,7 @@ export function HeroName({ name, delay = 0, className = "", play = true }: HeroN
           <span
             key={line.join(" ")}
             data-name-line={li}
-            className={`block whitespace-nowrap ${li === lines.length - 1 && li > 0 ? "text-accent" : ""}`}
+            className={`block whitespace-nowrap ${li === lines.length - 1 && li > 0 ? "w-fit bg-accent px-2 text-on-accent" : ""}`}
           >
             {/* Collapses at the start of the block; keeps copy/paste as "Nur Arifin". */}
             {li > 0 ? " " : null}

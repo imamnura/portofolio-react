@@ -44,7 +44,6 @@ export function SectionShell({ id, code, title, subtitle, children }: SectionShe
                 transition={{ duration: 1.1, ease: EASE_OUT, delay: 0.15 }}
               />
             )}
-            <span>{`SEC/${id}`}</span>
           </div>
         </Reveal>
         {/* Title words slide out of a mask the first time the heading scrolls into view. */}

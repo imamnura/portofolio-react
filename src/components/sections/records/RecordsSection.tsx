@@ -1,7 +1,6 @@
 import { METRICS } from "../../../constants/stats";
 import { useLang } from "../../../hooks/useLang";
 import { SectionShell } from "../../ui/SectionShell";
-import { GithubChart } from "./GithubChart";
 import { MetricTile } from "./MetricTile";
 
 const COUNTERS = METRICS.filter((m) => m.kind === "counter");
@@ -29,7 +28,6 @@ export function RecordsSection() {
           <MetricTile key={m.id} metric={m} />
         ))}
       </ul>
-      <GithubChart />
     </SectionShell>
   );
 }

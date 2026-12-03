@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { useLang } from "../../../hooks/useLang";
 import { usePrefersReducedMotion } from "../../../hooks/usePrefersReducedMotion";
 
 type HeroTaglineProps = {
@@ -27,13 +28,14 @@ const typed = {
 };
 
 /**
- * The brand line, secondary to the name: a paragraph (not a heading), always `lang="en"` because
- * the Indonesian dictionary keeps it in English (WCAG 3.1.2). Each sentence is its own line (no
+ * The brand line, secondary to the name: a paragraph (not a heading) in the active language.
+ * Each sentence is its own line (no
  * orphan "I" on phones); the closing sentence is set in full ink for emphasis. With Motion on it types
  * itself out (opacity only, so the layout never moves) behind a blinking caret that then hides.
  */
 export function HeroTagline({ text, className = "", delay = 0, play = true }: HeroTaglineProps) {
   const reduced = usePrefersReducedMotion();
+  const { lang } = useLang();
   const sentences = splitSentences(text);
   const caretDelay = delay + text.length * TYPE_STEP;
 
@@ -74,12 +76,13 @@ export function HeroTagline({ text, className = "", delay = 0, play = true }: He
   });
 
   return (
-    <p data-hero-tagline lang="en" className={className}>
+    <p data-hero-tagline lang={lang} className={className}>
       <span className="sr-only">{text}</span>
       {reduced ? (
         <span aria-hidden="true">{lines}</span>
       ) : (
         <motion.span
+          key={text}
           aria-hidden="true"
           variants={typed.container(delay)}
           initial="hidden"

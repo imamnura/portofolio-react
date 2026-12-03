@@ -36,7 +36,6 @@ export function ProfileCard() {
       <article aria-label={t.operator2.dossier} className="border-thick bg-surface-2 shadow-hard">
         <header className="flex items-center justify-between gap-3 border-b-2 border-ink bg-ink px-4 py-2 font-mono text-xs uppercase tracking-widest text-surface">
           <span>{t.operator2.dossier}</span>
-          <span aria-hidden="true">ID/{profile.name.split(" ")[0].toUpperCase()}</span>
         </header>
         <div className="grid gap-6 p-5 sm:grid-cols-[auto_1fr] sm:p-6">
           <div className="border-thick bg-surface p-4 text-center sm:min-w-40">

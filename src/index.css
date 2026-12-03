@@ -1,7 +1,5 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:where(.dark, .dark *));
-
 /*
  * Motion variants keyed on <html data-motion="on|off">, which MotionProvider sets from the user's
  * Motion mode + the OS preference (layout phase, before first paint). Use these instead of
@@ -11,61 +9,27 @@
 @custom-variant motion-off (&:where([data-motion="off"] *));
 
 /*
- * Palette (blue revision): frost #F3F6FC, mist #E4EAF6, navy #0B1220, graphite #162033,
- * electric blue #2B55F5 (lifted to #6F8CFF on dark), cyan signal #35D4FF, steel #7C879C.
- * Contrast (computed, see the QA report): ink on surface 17.3:1, blue on surface 5.21:1,
- * on-accent on blue 5.21:1 (light) / 6.13:1 (dark), blue ring >= 4.68:1 on both light surfaces.
+ * Palette (neo-brutalism, light only): warm white #FAFAF7 and paper #F0EFE8 surfaces, ink #111111,
+ * sunny yellow #FFD23F as the one loud accent, lavender #A78BFA as a small secondary signal.
+ * The accent is a FILL colour (buttons, badges, highlights) with ink text on it (13.9:1); it is
+ * never used as text on a light surface. Focus rings use the ink itself (17.9:1 on the surface).
  */
 :root {
-  /* Agentic Frontier (light: frost surface, navy ink) */
-  --surface: #f3f6fc;
-  --surface-2: #e4eaf6;
-  --ink: #0b1220;
-  --ink-soft: #162033;
-  --accent: #2b55f5;
-  /* Text and icons on accent fills (CTAs, code badges, ::selection). */
-  --on-accent: #f3f6fc;
-  --signal: #35d4ff;
-  --muted: #7c879c;
-  /* Theme-independent navy: text on the cyan signal fill and the modal backdrop. */
-  --charcoal: #0b1220;
-  --line: color-mix(in srgb, #0b1220 18%, transparent);
-  /* Focus ring: the accent itself reaches 5.21:1 / 4.68:1 on the light surfaces (WCAG 1.4.11). */
-  --focus: #2b55f5;
+  --surface: #fafaf7;
+  --surface-2: #f0efe8;
+  --ink: #111111;
+  --ink-soft: #2b2b2b;
+  --accent: #ffd23f;
+  /* Text and icons on accent fills (CTAs, badges, ::selection). */
+  --on-accent: #111111;
+  --signal: #a78bfa;
+  --muted: #6b6b66;
+  /* Theme-independent black: text on the signal fill and the modal backdrop. */
+  --charcoal: #111111;
+  --line: color-mix(in srgb, #111111 16%, transparent);
+  --focus: #111111;
   --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
   color-scheme: light;
-}
-
-.dark {
-  --surface: #0b1220;
-  --surface-2: #162033;
-  --ink: #f3f6fc;
-  --ink-soft: #e4eaf6;
-  /* Lifted blue: 6.13:1 on navy, 5.33:1 on graphite; navy text on it is 6.13:1. */
-  --accent: #6f8cff;
-  --on-accent: #0b1220;
-  --line: color-mix(in srgb, #f3f6fc 18%, transparent);
-  --focus: #6f8cff;
-  color-scheme: dark;
-}
-
-/*
- * First paint before JS: follow the OS preference. ThemeProvider then sets `.dark` or `.light`;
- * `.light` opts out of this block, so a manual switch to light wins over a dark OS. Keep the
- * values in sync with `.dark` above (tokens.test.ts checks both).
- */
-@media (prefers-color-scheme: dark) {
-  :root:not(.light) {
-    --surface: #0b1220;
-    --surface-2: #162033;
-    --ink: #f3f6fc;
-    --ink-soft: #e4eaf6;
-    --accent: #6f8cff;
-    --on-accent: #0b1220;
-    --line: color-mix(in srgb, #f3f6fc 18%, transparent);
-    --focus: #6f8cff;
-    color-scheme: dark;
-  }
 }
 
 @theme inline {
@@ -93,6 +57,11 @@ body {
   font-family: var(--font-body);
 }
 
+/* Native smooth anchor jumps (no JS scroll hijack: wheel / touch scrolling stays 1:1). */
+html[data-motion="on"] {
+  scroll-behavior: smooth;
+}
+
 #root {
   min-height: 100svh;
 }
@@ -107,7 +76,7 @@ body {
   outline-offset: 3px;
 }
 
-/* --- Agentic Frontier utilities ---------------------------------------- */
+/* --- Neo-brutalism utilities ------------------------------------------- */
 @utility border-thick {
   border: 3px solid var(--ink);
 }
@@ -136,27 +105,6 @@ body {
 }
 
 /* --- Motion ------------------------------------------------------------ */
-/* Used by the hero orbit / core fallback SVGs via `motion-on:animate-[spin-slow_...]`. */
-@keyframes spin-slow {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* Hero grid drifts one cell diagonally, then loops seamlessly (the layer overhangs one cell). */
-@keyframes grid-drift {
-  to {
-    transform: translate3d(32px, 32px, 0);
-  }
-}
-
-/* Floating annotation labels. */
-@keyframes float-y {
-  50% {
-    transform: translate3d(0, -6px, 0);
-  }
-}
-
 /* Typing caret after the tagline: blinks a few times, then stays hidden. */
 @keyframes caret {
   0%,

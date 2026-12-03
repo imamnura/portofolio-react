@@ -9,13 +9,11 @@ type SubMissionPanelProps = { mission: SubMission; index: number };
 export function SubMissionPanel({ mission, index }: SubMissionPanelProps) {
   const { lang, t } = useLang();
   const headingId = useId();
+  const title = lang === "en" ? (mission.titleEn ?? mission.title) : mission.title;
   const num = String(index + 1).padStart(2, "0");
 
   return (
-    <article
-      aria-labelledby={headingId}
-      className="relative border-thick bg-surface p-5 md:p-6 bg-grid"
-    >
+    <article aria-labelledby={headingId} className="relative border-thick bg-surface p-5 md:p-6">
       <div
         aria-hidden="true"
         className="mb-4 flex items-center gap-3 font-mono text-xs uppercase tracking-widest text-ink-soft"
@@ -24,11 +22,10 @@ export function SubMissionPanel({ mission, index }: SubMissionPanelProps) {
           {num}
         </span>
         <span className="h-0.5 flex-1 bg-line" />
-        <span>{`SUB/${mission.id}`}</span>
       </div>
 
       <h4 id={headingId} className="font-display text-xl font-bold uppercase text-ink md:text-2xl">
-        {mission.title}
+        {title}
       </h4>
       <p className="mt-3 max-w-prose text-ink-soft">{mission.summary[lang]}</p>
 
@@ -73,7 +70,7 @@ export function SubMissionPanel({ mission, index }: SubMissionPanelProps) {
           className="focus-ring mt-5 inline-flex items-center gap-2 border-thick bg-ink px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-surface transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-hard focus-visible:-translate-y-0.5 motion-off:transition-none"
         >
           {t.missions2.visit}
-          <span className="sr-only">{`: ${mission.title}`}</span>
+          <span className="sr-only">{`: ${title}`}</span>
           <span aria-hidden="true">↗</span>
         </a>
       ) : null}

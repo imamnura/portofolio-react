@@ -26,7 +26,6 @@ export function ArsenalSection() {
       };
   return (
     <SectionShell id="arsenal" code={s.code} title={s.title} subtitle={s.subtitle}>
-      <p className="mb-8 max-w-prose text-ink-soft">{t.arsenal2.hint}</p>
       <div className="divide-y-2 divide-ink border-y-2 border-ink">
         {GROUPS.map(({ id, items }) => (
           <Reveal key={id}>

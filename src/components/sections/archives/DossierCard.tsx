@@ -53,12 +53,6 @@ export function DossierCard({ project, index }: DossierCardProps) {
           )}
           <span
             aria-hidden="true"
-            className="absolute top-3 left-3 border-thick bg-surface px-2 py-0.5 font-mono text-xs font-bold uppercase tracking-widest text-ink"
-          >
-            {`ARCH/${number}`}
-          </span>
-          <span
-            aria-hidden="true"
             className="absolute right-0 bottom-0 left-0 h-8 bg-[repeating-linear-gradient(-45deg,var(--ink)_0_2px,transparent_2px_10px)] opacity-40"
           />
         </div>

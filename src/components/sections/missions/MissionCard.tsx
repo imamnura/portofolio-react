@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
+import { ChevronDown } from "lucide-react";
 import { useId, useState } from "react";
 import { useLang } from "../../../hooks/useLang";
 import { usePrefersReducedMotion } from "../../../hooks/usePrefersReducedMotion";
@@ -8,20 +9,20 @@ import { StatusDot } from "../../ui/StatusDot";
 import { Tag } from "../../ui/Tag";
 import { SubMissionPanel } from "./SubMissionPanel";
 
-type MissionCardProps = { experience: Experience; code: string };
+type MissionCardProps = { experience: Experience };
 
 const listVariants = {
   hidden: { opacity: 0 },
-  show: { opacity: 1, transition: { staggerChildren: 0.06 } },
+  show: { opacity: 1, transition: { staggerChildren: 0.04 } },
   exit: { opacity: 0, transition: { duration: 0.2 } },
 };
 
 const itemVariants = {
-  hidden: { opacity: 0, y: 16 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: EASE_OUT } },
+  hidden: { opacity: 0 },
+  show: { opacity: 1, transition: { duration: 0.25, ease: EASE_OUT } },
 };
 
-export function MissionCard({ experience, code }: MissionCardProps) {
+export function MissionCard({ experience }: MissionCardProps) {
   const { lang, t } = useLang();
   const reduced = usePrefersReducedMotion();
   const [open, setOpen] = useState(false);
@@ -67,10 +68,7 @@ export function MissionCard({ experience, code }: MissionCardProps) {
     >
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="font-mono text-xs uppercase tracking-widest text-ink-soft">
-            <span aria-hidden="true">{`${code} // `}</span>
-            {period}
-          </p>
+          <p className="font-mono text-xs uppercase tracking-widest text-ink-soft">{period}</p>
           <h3
             id={headingId}
             className="mt-2 font-display text-2xl font-bold uppercase text-ink md:text-4xl"
@@ -131,15 +129,21 @@ export function MissionCard({ experience, code }: MissionCardProps) {
             aria-expanded={open}
             aria-controls={panelId}
             onClick={() => setOpen((v) => !v)}
-            className="focus-ring mt-8 inline-flex items-center gap-3 border-thick bg-ink px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-surface transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-hard focus-visible:-translate-y-0.5 motion-off:transition-none"
+            className={`focus-ring group mt-8 flex w-full items-center justify-between gap-4 border-thick px-4 py-3 text-left font-display text-base font-bold shadow-hard transition-[translate,box-shadow,background-color] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none motion-off:transition-none sm:w-auto sm:justify-start sm:gap-5 sm:px-5 ${
+              open ? "bg-surface text-ink" : "bg-accent text-on-accent"
+            }`}
           >
             <span>{open ? t.missions2.collapse : t.missions2.expand}</span>
-            <span className="border border-current px-1.5">{missions.length}</span>
-            <span
-              aria-hidden="true"
-              className={`inline-block transition-transform duration-300 motion-off:transition-none ${open ? "rotate-180" : ""}`}
-            >
-              ▾
+            <span className="flex items-center gap-3">
+              <span className="border-2 border-ink bg-ink px-2 py-0.5 font-mono text-xs text-surface">
+                {missions.length}
+              </span>
+              <ChevronDown
+                size={20}
+                strokeWidth={3}
+                aria-hidden="true"
+                className={`transition-transform duration-300 motion-off:transition-none ${open ? "rotate-180" : ""}`}
+              />
             </span>
           </button>
           <div id={panelId}>
