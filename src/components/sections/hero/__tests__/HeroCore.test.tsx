@@ -1,7 +1,7 @@
 import { act, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { DICT } from "../../../../constants";
+import { DATA, DICT } from "../../../../constants";
 import { LangProvider } from "../../../../hooks/useLang";
 import { IntelligenceCore } from "../../../three/IntelligenceCore";
 import { HeroSection } from "../HeroSection";
@@ -122,7 +122,7 @@ describe("Hero intelligence core: disabled", () => {
 
   it("keeps the hero headline and CTAs whatever the core does", () => {
     renderHero();
-    expect(screen.getByRole("heading", { level: 1, name: en.hero2.tagline })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: DATA.profile.name })).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: new RegExp(en.hero2.ctaProjects) }),
     ).toBeInTheDocument();

@@ -66,7 +66,10 @@ describe("App", { timeout: 15_000 }, () => {
     expect(screen.getByRole("main")).toBe(mains[0]);
     // The hero is not lazy: it is there on the first render.
     expect(document.getElementById("hero")).toBeInTheDocument();
-    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    const h1s = screen.getAllByRole("heading", { level: 1 });
+    expect(h1s).toHaveLength(1);
+    expect(h1s[0]).toHaveAccessibleName(DATA.profile.name);
+    expect(screen.queryByRole("heading", { name: id.hero2.tagline })).not.toBeInTheDocument();
   });
 
   it("renders the seven sections inside main in SECTION_ORDER", async () => {
@@ -76,7 +79,9 @@ describe("App", { timeout: 15_000 }, () => {
       .map((el) => el.id)
       .filter((sid) => (SECTION_ORDER as readonly string[]).includes(sid));
     expect(ids).toEqual([...SECTION_ORDER]);
+    // Still a single h1 once every lazy section is in (section titles are h2).
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveAccessibleName(DATA.profile.name);
   });
 
   it("makes the skip link the first focusable element, pointing at #main", async () => {

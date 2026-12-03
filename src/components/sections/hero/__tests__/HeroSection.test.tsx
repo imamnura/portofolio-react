@@ -26,20 +26,48 @@ describe("HeroSection", () => {
     expect(container.querySelectorAll("section#hero")).toHaveLength(1);
   });
 
-  it("renders the exact tagline as the single h1", () => {
+  it("makes the owner's name the single h1", () => {
     wrap(<HeroSection />);
-    expect(screen.getByRole("heading", { level: 1, name: en.hero2.tagline })).toBeInTheDocument();
-    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    const h1s = screen.getAllByRole("heading", { level: 1 });
+    expect(h1s).toHaveLength(1);
+    expect(h1s[0]).toHaveAccessibleName(DATA.profile.name);
+    expect(DATA.profile.name).toBe("Imam Nur Arifin");
+  });
+
+  it("renders the role as a label next to the name, not as a heading", () => {
+    const { container } = wrap(<HeroSection />);
+    const role = container.querySelector("[data-hero-role]");
+    expect(role).toHaveTextContent(en.hero2.title);
+    expect(role?.closest("h1, h2, h3")).toBeNull();
+  });
+
+  it("renders the exact tagline once, as a secondary paragraph rather than a heading", () => {
+    const { container } = wrap(<HeroSection />);
     expect(en.hero2.tagline).toBe("I DON'T JUST WRITE CODE. I ORCHESTRATE INTELLIGENCE.");
+    const tagline = container.querySelector("[data-hero-tagline]");
+    expect(tagline?.tagName).toBe("P");
+    expect(tagline).toHaveTextContent(en.hero2.tagline);
+    expect(screen.getAllByText(en.hero2.tagline)).toHaveLength(1);
+    expect(tagline?.closest("h1, h2, h3, h4, h5, h6")).toBeNull();
+    expect(screen.queryByRole("heading", { name: en.hero2.tagline })).not.toBeInTheDocument();
   });
 
   it("marks the English tagline lang=en in the Indonesian view (WCAG 3.1.2)", () => {
-    render(
+    const { container } = render(
       <LangProvider initial="id">
         <HeroSection />
       </LangProvider>,
     );
-    expect(screen.getByRole("heading", { level: 1 })).toHaveAttribute("lang", "en");
+    expect(container.querySelector("[data-hero-tagline]")).toHaveAttribute("lang", "en");
+    // The name is a proper noun in both languages: no lang override on the h1.
+    expect(screen.getByRole("heading", { level: 1 })).not.toHaveAttribute("lang");
+  });
+
+  it("puts the name before the tagline in reading order", () => {
+    const { container } = wrap(<HeroSection />);
+    const h1 = screen.getByRole("heading", { level: 1 });
+    const tagline = container.querySelector("[data-hero-tagline]") as Element;
+    expect(h1.compareDocumentPosition(tagline) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("has a primary CTA to #archives and a secondary CTA to #connect", () => {
@@ -57,7 +85,7 @@ describe("HeroSection", () => {
   it("shows the operator name, title, intro and every status indicator", () => {
     wrap(<HeroSection />);
     expect(screen.getByText(DATA.profile.name)).toBeInTheDocument();
-    expect(screen.getByText(en.hero2.title)).toBeInTheDocument();
+    expect(screen.getAllByText(en.hero2.title).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText(en.hero2.intro)).toBeInTheDocument();
     const status = screen.getByRole("list", { name: /status/i });
     for (const s of en.hero2.status) {
@@ -89,7 +117,9 @@ describe("HeroSection", () => {
         </>,
       );
       expect(screen.getByRole("button", { name: en.hero2.skipBoot })).toBeInTheDocument();
-      expect(screen.getByRole("heading", { level: 1, name: en.hero2.tagline })).toBeInTheDocument();
+      expect(
+        screen.getByRole("heading", { level: 1, name: DATA.profile.name }),
+      ).toBeInTheDocument();
       expect(
         screen.getByRole("link", { name: new RegExp(en.hero2.ctaProjects) }),
       ).toBeInTheDocument();
@@ -122,7 +152,9 @@ describe("HeroSection", () => {
     const restore = mockMatchMedia(["prefers-reduced-motion"]);
     try {
       wrap(<HeroSection />);
-      expect(screen.getByRole("heading", { level: 1, name: en.hero2.tagline })).toBeInTheDocument();
+      expect(
+        screen.getByRole("heading", { level: 1, name: DATA.profile.name }),
+      ).toBeInTheDocument();
     } finally {
       restore();
     }
@@ -142,7 +174,7 @@ describe("HeroSection ready contract", () => {
 
   it("holds secondary content while not ready and reveals it when ready flips", async () => {
     const { rerender } = wrap(<HeroSection ready={false} />);
-    expect(screen.getByRole("heading", { level: 1, name: en.hero2.tagline })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: DATA.profile.name })).toBeInTheDocument();
     expect(introWrapper().style.opacity).toBe("0");
     rerender(
       <LangProvider initial="en">

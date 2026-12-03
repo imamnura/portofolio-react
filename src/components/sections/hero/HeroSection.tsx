@@ -7,15 +7,16 @@ import { usePrefersReducedMotion } from "../../../hooks/usePrefersReducedMotion"
 import { EASE_OUT } from "../../../motion/easing";
 import { CoreFallback } from "../../three/CoreFallback";
 import { MagneticButton } from "../../ui/MagneticButton";
-import { SplitText } from "../../ui/SplitText";
+import { HeroName } from "./HeroName";
+import { HeroTagline } from "./HeroTagline";
 import { OrbitalDecor } from "./OrbitalDecor";
 import { StatusPanel } from "./StatusPanel";
 
 type HeroSectionProps = {
   /**
-   * False while the boot overlay is playing; defaults to true. Secondary elements (strip,
-   * core, intro, CTAs, status) stay at opacity 0 until it is true, and the headline replays its
-   * reveal when it flips. The headline itself is never hidden.
+   * False while the boot overlay is playing; defaults to true. Secondary elements (strip, role,
+   * tagline, core, intro, CTAs, status) stay at opacity 0 until it is true, and the name (h1)
+   * replays its reveal when it flips. The name itself is never held back.
    *
    * Contract: a parent that passes `ready` must initialise it with `shouldSkipBoot()` (from
    * ./BootSequence) and set it true in BootSequence's `onDone`, e.g.
@@ -127,30 +128,35 @@ export function HeroSection({ ready = true, core }: HeroSectionProps) {
         </motion.div>
 
         {/*
-          Composition. Mobile/tablet: stacked (headline, core, intro + CTAs, status).
-          Large screens: headline overlaps the core, intro + CTAs sit beside it and the
+          Composition. Mobile/tablet: stacked (name, role, tagline, core, intro + CTAs, status).
+          Large screens: the name block sits left of the core, intro + CTAs below it and the
           status panel overlaps the core's lower-right corner.
         */}
         <div className="relative mt-8 grid grid-cols-1 gap-y-8 lg:mt-4 lg:flex-1 lg:grid-cols-12 lg:grid-rows-[auto_auto] lg:content-center lg:gap-x-6 lg:gap-y-10">
           <div className="relative z-10 lg:col-start-1 lg:col-end-11 lg:row-start-1 lg:self-end">
+            {/* The name is the h1 and the dominant element; it is never hidden, only revealed. */}
+            <HeroName
+              key={ready ? "live" : "standby"}
+              name={DATA.profile.name}
+              delay={0.1}
+              className="font-display text-[clamp(3.25rem,15vw,5.75rem)] font-extrabold uppercase leading-[0.86] tracking-[-0.04em] text-ink [text-shadow:3px_3px_0_var(--surface)] sm:text-[clamp(5rem,13vw,7.5rem)] lg:text-[clamp(5.5rem,8.6vw,10rem)]"
+            />
             <motion.p
-              className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs uppercase tracking-[0.25em] text-ink-soft sm:mb-6"
-              {...enter(rise, 0.1)}
+              data-hero-role
+              className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs font-bold uppercase tracking-[0.3em] text-ink sm:mt-5 sm:text-sm"
+              {...enter(rise, 0.35)}
             >
               <span aria-hidden="true" className="h-3 w-3 border-2 border-ink bg-signal" />
-              <span className="text-ink">{DATA.profile.name}</span>
-              <span aria-hidden="true">/</span>
               <span>{t.hero2.title}</span>
+              <span aria-hidden="true" className="h-0.5 w-10 bg-ink sm:w-16" />
             </motion.p>
-            <SplitText
-              key={ready ? "live" : "standby"}
-              as="h1"
-              text={t.hero2.tagline}
-              // The Indonesian dictionary keeps the tagline in English (brand line).
-              lang="en"
-              delay={0.15}
-              className="max-w-[14ch] font-display text-[clamp(2.4rem,12vw,4.5rem)] font-extrabold uppercase leading-[0.88] tracking-[-0.035em] [text-shadow:3px_3px_0_var(--surface)] sm:text-[clamp(3.5rem,9.5vw,6rem)] lg:text-[clamp(4rem,6.4vw,8rem)]"
-            />
+            {/* Secondary statement: about 45 % of the old headline size (46 px at 1440, 24 px at 390). */}
+            <motion.div {...enter(rise, 0.5)}>
+              <HeroTagline
+                text={t.hero2.tagline}
+                className="mt-6 max-w-[26ch] font-display text-[clamp(1.375rem,1rem+2.1vw,3rem)] font-bold uppercase leading-[1.04] tracking-[-0.02em] text-ink-soft [text-shadow:2px_2px_0_var(--surface)] sm:mt-8"
+              />
+            </motion.div>
           </div>
 
           {/* Core visual */}
