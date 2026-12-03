@@ -1,14 +1,25 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import { MotionGlobalConfig } from "framer-motion";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DATA, DICT } from "../../../../constants";
 import { LangProvider } from "../../../../hooks/useLang";
+import {
+  MOTION_STORAGE_KEY,
+  MotionProvider,
+  useMotionPreference,
+} from "../../../../hooks/useMotionPreference";
 import { mockMatchMedia } from "../../../../test/mockMedia";
 import { BootSequence } from "../BootSequence";
 import { HeroSection } from "../HeroSection";
 
 const en = DICT.en;
+
+const grabbed: { api: ReturnType<typeof useMotionPreference> | null } = { api: null };
+function GrabMotion() {
+  grabbed.api = useMotionPreference();
+  return null;
+}
 
 function wrap(ui: ReactNode) {
   return render(<LangProvider initial="en">{ui}</LangProvider>);
@@ -190,5 +201,48 @@ describe("HeroSection ready contract", () => {
     expect(
       screen.getByRole("link", { name: new RegExp(en.hero2.ctaProjects) }),
     ).toBeInTheDocument();
+  });
+});
+
+describe("HeroSection motion", () => {
+  afterEach(() => {
+    window.localStorage.clear();
+  });
+
+  it("drifts the grid and floats the annotation labels only through the motion-on variant", () => {
+    const { container } = wrap(<HeroSection />);
+    expect(container.querySelector("[data-grid-drift]")?.className).toContain(
+      "motion-on:animate-[grid-drift",
+    );
+    const labels = container.querySelectorAll("[data-float-label]");
+    expect(labels).toHaveLength(2);
+    for (const l of labels) expect(l.className).toContain("motion-on:animate-[float-y");
+    expect(container.querySelector("[data-parallax='decor']")).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    );
+  });
+
+  it("types the tagline out and replays the name reveal when Motion is switched on", () => {
+    const restore = mockMatchMedia(["prefers-reduced-motion"]);
+    try {
+      const { container } = render(
+        <MotionProvider>
+          <GrabMotion />
+          <LangProvider initial="en">
+            <HeroSection />
+          </LangProvider>
+        </MotionProvider>,
+      );
+      expect(container.querySelectorAll("[data-name-char]")).toHaveLength(0);
+      expect(container.querySelectorAll("[data-type-char]")).toHaveLength(0);
+      act(() => grabbed.api?.setMode("on"));
+      expect(window.localStorage.getItem(MOTION_STORAGE_KEY)).toBe("on");
+      expect(container.querySelectorAll("[data-name-char]").length).toBeGreaterThan(0);
+      expect(container.querySelectorAll("[data-type-char]").length).toBeGreaterThan(0);
+      expect(screen.getByRole("heading", { level: 1 })).toHaveAccessibleName(DATA.profile.name);
+    } finally {
+      restore();
+    }
   });
 });

@@ -18,7 +18,7 @@ export function OrbitalDecor({ className = "" }: OrbitalDecorProps) {
           <circle cx="400" cy="400" r="300" strokeWidth="1" strokeDasharray="1 7" />
           <path d="M400 4 V40 M400 760 V796 M4 400 H40 M760 400 H796" strokeWidth="2" />
         </g>
-        <g className="origin-center [transform-box:view-box] motion-on:animate-[spin-slow_120s_linear_infinite]">
+        <g className="origin-center [transform-box:view-box] motion-on:animate-[spin-slow_50s_linear_infinite]">
           <ellipse
             cx="400"
             cy="400"
@@ -47,7 +47,7 @@ export function OrbitalDecor({ className = "" }: OrbitalDecorProps) {
             strokeWidth="1.5"
           />
         </g>
-        <g className="origin-center [transform-box:view-box] motion-on:animate-[spin-slow_160s_linear_infinite_reverse]">
+        <g className="origin-center [transform-box:view-box] motion-on:animate-[spin-slow_75s_linear_infinite_reverse]">
           <ellipse
             cx="400"
             cy="400"

@@ -1,6 +1,6 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { DATA, DICT } from "../../../../constants";
 import { LangProvider } from "../../../../hooks/useLang";
 import { mockMatchMedia } from "../../../../test/mockMedia";
@@ -163,5 +163,31 @@ describe("MissionsSection", () => {
     expect(
       within(card).getByRole("button", { name: new RegExp(DICT.id.missions2.expand) }),
     ).toBeInTheDocument();
+  });
+
+  it("draws the timeline spine with the scroll position of the timeline", () => {
+    vi.spyOn(window, "requestAnimationFrame").mockImplementation((cb) => {
+      cb(0);
+      return 1;
+    });
+    window.innerHeight = 1000;
+    const rect = vi
+      .spyOn(Element.prototype, "getBoundingClientRect")
+      .mockReturnValue({ top: 2000, height: 1000 } as DOMRect);
+    const { container } = wrap();
+    const spine = container.querySelector("[data-mission-spine]") as HTMLElement;
+    expect(spine).toHaveAttribute("aria-hidden", "true");
+    expect(spine.style.transform).toBe("scaleY(0)");
+    rect.mockReturnValue({ top: -1000, height: 1000 } as DOMRect);
+    window.dispatchEvent(new Event("scroll"));
+    expect(spine.style.transform).toBe("scaleY(1)");
+    vi.restoreAllMocks();
+  });
+
+  it("shows the whole spine at once under reduced motion", () => {
+    restore = mockMatchMedia(["prefers-reduced-motion"]);
+    const { container } = wrap();
+    const spine = container.querySelector("[data-mission-spine]") as HTMLElement;
+    expect(spine.style.transform).toBe("");
   });
 });

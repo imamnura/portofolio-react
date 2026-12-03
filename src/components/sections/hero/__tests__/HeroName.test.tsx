@@ -50,6 +50,11 @@ describe("HeroName", () => {
 });
 
 describe("HeroTagline", () => {
+  let restore: (() => void) | undefined;
+  afterEach(() => {
+    restore?.();
+    restore = undefined;
+  });
   const TAGLINE = "I DON'T JUST WRITE CODE. I ORCHESTRATE INTELLIGENCE.";
 
   it("splits the line after each full stop", () => {
@@ -66,5 +71,25 @@ describe("HeroTagline", () => {
     expect(p).toHaveAttribute("lang", "en");
     expect(screen.getAllByText(TAGLINE)).toHaveLength(1);
     expect(p?.querySelector("[aria-hidden='true']")?.textContent).toBe(TAGLINE);
+  });
+
+  it("types itself out character by character behind an aria-hidden caret", () => {
+    const { container } = render(<HeroTagline text={TAGLINE} delay={0.5} />);
+    const chars = container.querySelectorAll("[data-type-char]");
+    // Every character except the space between the two sentences (rendered between spans).
+    expect(chars).toHaveLength(TAGLINE.length - 1);
+    expect((chars[0] as HTMLElement).style.opacity).toBe("0");
+    const caret = container.querySelector("[data-caret]") as HTMLElement;
+    expect(caret.closest("[aria-hidden='true']")).not.toBeNull();
+    expect(caret.className).toContain("motion-on:animate-[caret");
+    expect(caret.style.animationDelay).toBe(`${(0.5 + TAGLINE.length * 0.022).toFixed(2)}s`);
+  });
+
+  it("renders the sentences statically under reduced motion", () => {
+    restore = mockMatchMedia(["prefers-reduced-motion"]);
+    const { container } = render(<HeroTagline text={TAGLINE} />);
+    expect(container.querySelectorAll("[data-type-char]")).toHaveLength(0);
+    expect(container.querySelector("[data-caret]")).toBeNull();
+    expect(container.querySelector("[aria-hidden='true']")?.textContent).toBe(TAGLINE);
   });
 });

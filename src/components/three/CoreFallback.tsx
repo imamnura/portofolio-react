@@ -52,7 +52,7 @@ export function CoreFallback({ className = "" }: CoreFallbackProps) {
       <circle cx="200" cy="200" r="170" fill={`url(#${glow})`} />
 
       {/* Outer measurement ring with ticks */}
-      <g className="origin-center [transform-box:view-box] motion-on:animate-[spin-slow_90s_linear_infinite]">
+      <g className="origin-center [transform-box:view-box] motion-on:animate-[spin-slow_45s_linear_infinite]">
         <circle cx="200" cy="200" r="188" fill="none" stroke="currentColor" strokeWidth="1" />
         {RING_TICKS.map((deg) => (
           <line
@@ -69,7 +69,7 @@ export function CoreFallback({ className = "" }: CoreFallbackProps) {
       </g>
 
       {/* Dashed inner ring, counter-rotating */}
-      <g className="origin-center [transform-box:view-box] motion-on:animate-[spin-slow_60s_linear_infinite_reverse]">
+      <g className="origin-center [transform-box:view-box] motion-on:animate-[spin-slow_30s_linear_infinite_reverse]">
         <circle
           cx="200"
           cy="200"

@@ -6,6 +6,7 @@ import { useLang } from "../../hooks/useLang";
 import { useTheme } from "../../hooks/useTheme";
 import { MagneticButton } from "../ui/MagneticButton";
 import { MotionToggle } from "./MotionToggle";
+import { ScrollProgress } from "./ScrollProgress";
 
 const controlClass =
   "focus-ring inline-flex h-10 min-w-10 items-center justify-center border-thick bg-surface px-2 font-mono text-xs font-bold uppercase text-ink transition-colors hover:bg-surface-2";
@@ -42,6 +43,7 @@ export function Navbar() {
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b-[3px] border-ink bg-surface/90 backdrop-blur">
+      <ScrollProgress />
       <nav aria-label={t.a11y.mainNav}>
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <a href="#hero" className="focus-ring font-display text-lg font-bold text-ink">

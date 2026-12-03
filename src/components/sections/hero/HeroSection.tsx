@@ -1,15 +1,17 @@
-import { motion, type Variants } from "framer-motion";
+import { motion, useTransform, type Variants } from "framer-motion";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
 import { DATA } from "../../../constants";
 import { useLang } from "../../../hooks/useLang";
+import { useMediaQuery } from "../../../hooks/useMediaQuery";
+import { useOffscreenPause } from "../../../hooks/useOffscreenPause";
+import { usePointerParallax } from "../../../hooks/usePointerParallax";
 import { usePrefersReducedMotion } from "../../../hooks/usePrefersReducedMotion";
 import { EASE_OUT } from "../../../motion/easing";
-import { CoreFallback } from "../../three/CoreFallback";
 import { MagneticButton } from "../../ui/MagneticButton";
+import { HeroCoreVisual } from "./HeroCoreVisual";
 import { HeroName } from "./HeroName";
 import { HeroTagline } from "./HeroTagline";
-import { OrbitalDecor } from "./OrbitalDecor";
 import { StatusPanel } from "./StatusPanel";
 
 type HeroSectionProps = {
@@ -32,9 +34,6 @@ type HeroSectionProps = {
    */
   core?: ReactNode;
 };
-
-/** Navy in both themes: the only surface where cyan signal text is allowed. */
-const DARK_PANEL = "bg-ink text-surface dark:bg-surface-2 dark:text-ink";
 
 const rise: Variants = {
   hidden: { opacity: 0, y: 28 },
@@ -69,6 +68,15 @@ const ctaBase =
 export function HeroSection({ ready = true, core }: HeroSectionProps) {
   const { t } = useLang();
   const reduced = usePrefersReducedMotion();
+  const finePointer = useMediaQuery("(pointer: fine)");
+  const parallax = usePointerParallax(!reduced && finePointer);
+  const gridX = useTransform(parallax.x, (v) => v * 10);
+  const gridY = useTransform(parallax.y, (v) => v * 8);
+  const section = useRef<HTMLElement>(null);
+  // Loops (grid drift, orbits, floating labels) pause while the hero is scrolled away.
+  useOffscreenPause(section);
+  // Remount the reveals when Motion is switched on, so the visitor sees the effect at once.
+  const replay = `${ready ? "live" : "standby"}-${reduced ? "still" : "moving"}`;
 
   const enter = (variants: Variants, delay = 0) =>
     reduced
@@ -82,16 +90,26 @@ export function HeroSection({ ready = true, core }: HeroSectionProps) {
 
   return (
     <section
+      ref={section}
       id="hero"
       aria-label={t.sections.hero.title}
       className="relative isolate overflow-hidden bg-surface pt-16 text-ink"
     >
-      {/* Background: technical grid (faded towards the edges) + noise. */}
+      {/* Background: technical grid (faded towards the edges) that drifts one cell per loop and
+          follows the pointer a little, + noise. Mask, parallax and drift sit on separate layers
+          so the CSS animation and framer's inline transform never fight over one element. */}
       <motion.div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-grid [mask-image:radial-gradient(ellipse_at_68%_42%,black_30%,transparent_78%)]"
+        className="pointer-events-none absolute inset-0 -z-10 overflow-hidden [mask-image:radial-gradient(ellipse_at_68%_42%,black_30%,transparent_78%)]"
         {...enter(gridIn)}
-      />
+      >
+        <motion.div className="absolute -inset-10" style={{ x: gridX, y: gridY }}>
+          <div
+            data-grid-drift
+            className="absolute -inset-8 bg-grid motion-on:animate-[grid-drift_18s_linear_infinite]"
+          />
+        </motion.div>
+      </motion.div>
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10 bg-noise opacity-[0.07]"
@@ -136,7 +154,7 @@ export function HeroSection({ ready = true, core }: HeroSectionProps) {
           <div className="relative z-10 lg:col-start-1 lg:col-end-11 lg:row-start-1 lg:self-end">
             {/* The name is the h1 and the dominant element; it is never hidden, only revealed. */}
             <HeroName
-              key={ready ? "live" : "standby"}
+              key={replay}
               name={DATA.profile.name}
               delay={0.1}
               className="font-display text-[clamp(3.25rem,15vw,5.75rem)] font-extrabold uppercase leading-[0.86] tracking-[-0.04em] text-ink [text-shadow:3px_3px_0_var(--surface)] sm:text-[clamp(5rem,13vw,7.5rem)] lg:text-[clamp(5.5rem,8.6vw,10rem)]"
@@ -153,42 +171,16 @@ export function HeroSection({ ready = true, core }: HeroSectionProps) {
             {/* Secondary statement: about 45 % of the old headline size (46 px at 1440, 24 px at 390). */}
             <motion.div {...enter(rise, 0.5)}>
               <HeroTagline
+                key={replay}
                 text={t.hero2.tagline}
+                delay={0.6}
                 className="mt-6 max-w-[26ch] font-display text-[clamp(1.375rem,1rem+2.1vw,3rem)] font-bold uppercase leading-[1.04] tracking-[-0.02em] text-ink-soft [text-shadow:2px_2px_0_var(--surface)] sm:mt-8"
               />
             </motion.div>
           </div>
 
-          {/* Core visual */}
-          <motion.div
-            className="relative -mt-2 mr-[-12%] ml-auto w-[min(84vw,24rem)] sm:mr-0 sm:w-[min(64vw,28rem)] lg:col-start-6 lg:col-end-13 lg:row-start-1 lg:row-end-3 lg:m-0 lg:w-[min(100%,38rem,70svh)] lg:self-center lg:justify-self-end"
-            {...enter(coreIn, 0.45)}
-          >
-            <OrbitalDecor className="absolute -inset-[22%] -z-10" />
-            <div data-core-slot className="relative aspect-square">
-              {core ? (
-                <div className="absolute inset-0">{core}</div>
-              ) : (
-                <CoreFallback className="absolute inset-0" />
-              )}
-            </div>
-            {/* Viewport annotations */}
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-              <span className="absolute top-0 left-0 h-5 w-5 border-t-[3px] border-l-[3px] border-ink" />
-              <span className="absolute top-0 right-0 h-5 w-5 border-t-[3px] border-r-[3px] border-ink" />
-              <span className="absolute bottom-0 left-0 h-5 w-5 border-b-[3px] border-l-[3px] border-ink" />
-              <span className="absolute right-0 bottom-0 h-5 w-5 border-r-[3px] border-b-[3px] border-ink" />
-              <span
-                className={`absolute -bottom-3 left-6 inline-flex items-center gap-2 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.2em] lg:-top-3 lg:right-6 lg:bottom-auto lg:left-auto ${DARK_PANEL}`}
-              >
-                <span className="h-1.5 w-1.5 bg-signal motion-on:animate-pulse" />
-                CORE/AF-01
-              </span>
-              <span className="absolute right-2 bottom-8 hidden font-mono text-[10px] uppercase tracking-[0.2em] text-ink-soft [writing-mode:vertical-rl] sm:block">
-                {"Ø 0.618 / θ 23.4°"}
-              </span>
-            </div>
-          </motion.div>
+          {/* Core visual (orbital decor, core, annotations; pointer parallax) */}
+          <HeroCoreVisual core={core} parallax={parallax} enter={enter(coreIn, 0.45)} />
 
           {/* Intro + CTAs */}
           <motion.div

@@ -79,7 +79,7 @@ export function ConnectSection() {
       <div className="grid gap-12 lg:grid-cols-[1.35fr_1fr] lg:items-start">
         <div className="min-w-0">
           <h3 className="font-display text-4xl font-bold uppercase leading-[0.95] tracking-tight text-ink sm:text-6xl lg:text-7xl xl:text-8xl">
-            <SplitText text={c.headline} by="word" />
+            <SplitText text={c.headline} by="word" trigger="view" />
           </h3>
           <Reveal delay={0.2}>
             <p className="mt-8 max-w-xl text-lg text-ink-soft md:text-xl">{c.body}</p>

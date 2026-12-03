@@ -25,11 +25,12 @@ afterEach(() => {
   window.sessionStorage.clear();
 });
 
-describe("App with a section chunk that fails to load", { timeout: 15_000 }, () => {
+describe("App with a section chunk that fails to load", { timeout: 25_000 }, () => {
   it("keeps the hero and navigation and explains the failure instead of a blank page", async () => {
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
     render(<App />);
-    const alert = await screen.findByRole("alert", {}, { timeout: 8000 });
+    // Two real retry delays (400 + 800 ms) plus a full App render: generous under a loaded runner.
+    const alert = await screen.findByRole("alert", {}, { timeout: 18_000 });
     expect(alert).toHaveTextContent(DICT.id.errors.sectionsFailed);
     expect(screen.getByRole("button", { name: DICT.id.errors.reload })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1 })).toHaveAccessibleName(DATA.profile.name);

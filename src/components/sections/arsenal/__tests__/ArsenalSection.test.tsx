@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { DATA, DICT } from "../../../../constants";
 import { LangProvider } from "../../../../hooks/useLang";
+import { mockMatchMedia } from "../../../../test/mockMedia";
 import { ArsenalSection } from "../ArsenalSection";
 
 function wrap(lang: "en" | "id" = "en") {
@@ -42,5 +43,25 @@ describe("ArsenalSection", () => {
     expect(img).toHaveAttribute("loading", "lazy");
     fireEvent.error(img);
     expect(img.isConnected).toBe(false);
+  });
+
+  it("pops the tool cards in with a stagger when motion is on", () => {
+    const { container } = wrap();
+    const cards = container.querySelectorAll("li[data-pop]");
+    expect(cards.length).toBeGreaterThan(0);
+    expect(cards.length).toBe(screen.getAllByRole("listitem").length);
+    // Held at the hidden pose until the group scrolls into view.
+    expect((cards[0] as HTMLElement).style.opacity).toBe("0");
+  });
+
+  it("renders static cards under reduced motion", () => {
+    const restore = mockMatchMedia(["prefers-reduced-motion"]);
+    try {
+      const { container } = wrap();
+      expect(container.querySelectorAll("li[data-pop]")).toHaveLength(0);
+      expect(screen.getAllByRole("listitem").length).toBeGreaterThan(0);
+    } finally {
+      restore();
+    }
   });
 });

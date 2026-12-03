@@ -1,5 +1,8 @@
+import { useRef } from "react";
 import { DATA } from "../../../constants";
 import { useLang } from "../../../hooks/useLang";
+import { usePrefersReducedMotion } from "../../../hooks/usePrefersReducedMotion";
+import { useScrollProgress } from "../../../hooks/useScrollProgress";
 import { Reveal } from "../../ui/Reveal";
 import { SectionShell } from "../../ui/SectionShell";
 import { MissionCard } from "./MissionCard";
@@ -14,10 +17,24 @@ function missionCode(index: number) {
 export function MissionsSection() {
   const { t } = useLang();
   const s = t.sections.missions;
+  const reduced = usePrefersReducedMotion();
+  const timeline = useRef<HTMLDivElement>(null);
+  const spine = useRef<HTMLSpanElement>(null);
+  // The spine draws itself as the timeline scrolls through the viewport (scaleY, no re-render).
+  useScrollProgress(timeline, (p) => {
+    if (spine.current) spine.current.style.transform = reduced ? "" : `scaleY(${p})`;
+  });
   return (
     <SectionShell id="missions" code={s.code} title={s.title} subtitle={s.subtitle}>
-      <div className="relative">
-        <span aria-hidden="true" className="absolute top-0 bottom-0 left-4 w-1 bg-ink md:left-8" />
+      <div ref={timeline} className="relative">
+        {/* Faint full-height track, with the ink spine drawn over it. */}
+        <span aria-hidden="true" className="absolute top-0 bottom-0 left-4 w-1 bg-line md:left-8" />
+        <span
+          ref={spine}
+          aria-hidden="true"
+          data-mission-spine
+          className="absolute top-0 bottom-0 left-4 w-1 origin-top bg-ink md:left-8"
+        />
         <ol>
           {EXPERIENCES.map((exp, i) => {
             const code = missionCode(i);
