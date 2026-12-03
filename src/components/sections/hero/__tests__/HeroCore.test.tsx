@@ -30,6 +30,8 @@ vi.mock("../../../three/CoreScene", () => {
 });
 
 const en = DICT.en;
+// The scene mounts after two idle steps (WebGL probe, then scene) plus a lazy import.
+const SCENE_WAIT = { timeout: 4000 };
 const REDUCED = "(prefers-reduced-motion: reduce)";
 const originalMatchMedia = window.matchMedia;
 
@@ -140,7 +142,7 @@ describe("Hero intelligence core: enabled", () => {
     expect(screen.queryByTestId("core-scene-stub")).not.toBeInTheDocument();
     expect(fallbackImg()).toBeInTheDocument();
 
-    expect(await screen.findByTestId("core-scene-stub")).toBeInTheDocument();
+    expect(await screen.findByTestId("core-scene-stub", {}, SCENE_WAIT)).toBeInTheDocument();
     expect(spies.sceneModule).toHaveBeenCalledTimes(1);
     // The canvas layer is decorative; the fallback keeps the accessible description.
     expect(screen.getAllByRole("img")).toHaveLength(1);
@@ -161,7 +163,7 @@ describe("Hero intelligence core: enabled", () => {
 
   it("hides the fallback visually once the scene reports its first frame", async () => {
     const { container } = renderHero();
-    await screen.findByTestId("core-scene-stub");
+    await screen.findByTestId("core-scene-stub", {}, SCENE_WAIT);
     expect(coreRoot(container)).toHaveAttribute("data-state", "loading");
     act(() => spies.last?.onReady?.());
     expect(coreRoot(container)).toHaveAttribute("data-state", "live");
@@ -171,7 +173,7 @@ describe("Hero intelligence core: enabled", () => {
 
   it("swaps back to the static fallback when the scene calls onFail (context lost)", async () => {
     const { container } = renderHero();
-    await screen.findByTestId("core-scene-stub");
+    await screen.findByTestId("core-scene-stub", {}, SCENE_WAIT);
     act(() => spies.last?.onReady?.());
     act(() => spies.last?.onFail());
     expect(screen.queryByTestId("core-scene-stub")).not.toBeInTheDocument();
@@ -201,7 +203,7 @@ describe("Hero intelligence core: enabled", () => {
 
   it("unmounts the scene when reduced motion is switched on", async () => {
     renderHero();
-    await screen.findByTestId("core-scene-stub");
+    await screen.findByTestId("core-scene-stub", {}, SCENE_WAIT);
     reduced = true;
     act(() => {
       for (const l of listeners) l();
@@ -213,7 +215,7 @@ describe("Hero intelligence core: enabled", () => {
   it("works on its own outside the hero", async () => {
     const { container } = wrapCore(<IntelligenceCore className="h-64 w-64" />);
     expect(coreRoot(container)).toHaveClass("h-64", "w-64");
-    expect(await screen.findByTestId("core-scene-stub")).toBeInTheDocument();
+    expect(await screen.findByTestId("core-scene-stub", {}, SCENE_WAIT)).toBeInTheDocument();
     expect(fallbackImg()).toBeInTheDocument();
   });
 });

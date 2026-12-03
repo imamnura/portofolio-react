@@ -50,6 +50,14 @@ export function HeroTagline({ text, className = "", delay = 0 }: HeroTaglineProp
               {ch}
             </motion.span>
           ))}
+      {/* The caret follows the last character, inside the last sentence's line. */}
+      {!reduced && i === sentences.length - 1 ? (
+        <span
+          data-caret
+          className="ml-1 inline-block h-[0.8em] w-[0.45em] bg-accent align-baseline opacity-0 motion-on:animate-[caret_0.8s_steps(1,end)_both_6]"
+          style={{ animationDelay: `${caretDelay.toFixed(2)}s` }}
+        />
+      ) : null}
     </span>
   ));
 
@@ -66,11 +74,6 @@ export function HeroTagline({ text, className = "", delay = 0 }: HeroTaglineProp
           animate="show"
         >
           {lines}
-          <span
-            data-caret
-            className="ml-1 inline-block h-[0.8em] w-[0.45em] bg-accent align-baseline opacity-0 motion-on:animate-[caret_0.8s_steps(1,end)_both_6]"
-            style={{ animationDelay: `${caretDelay.toFixed(2)}s` }}
-          />
         </motion.span>
       )}
     </p>

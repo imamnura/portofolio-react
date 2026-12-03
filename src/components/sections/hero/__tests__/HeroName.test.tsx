@@ -81,6 +81,8 @@ describe("HeroTagline", () => {
     expect((chars[0] as HTMLElement).style.opacity).toBe("0");
     const caret = container.querySelector("[data-caret]") as HTMLElement;
     expect(caret.closest("[aria-hidden='true']")).not.toBeNull();
+    // On the closing sentence line (a block from sm), not on a line of its own.
+    expect(caret.parentElement?.textContent).toContain("INTELLIGENCE.");
     expect(caret.className).toContain("motion-on:animate-[caret");
     expect(caret.style.animationDelay).toBe(`${(0.5 + TAGLINE.length * 0.022).toFixed(2)}s`);
   });
