@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { mockMatchMedia } from "../../../test/mockMedia";
 import { SectionShell } from "../SectionShell";
 
 describe("SectionShell", () => {
@@ -16,5 +17,36 @@ describe("SectionShell", () => {
     expect(screen.getByText("04")).toBeInTheDocument();
     expect(screen.getByText("What I shipped")).toBeInTheDocument();
     expect(screen.getByText("body")).toBeInTheDocument();
+  });
+
+  it("reveals the title word by word and rolls the section number in on first view", () => {
+    const { container } = render(
+      <SectionShell id="arsenal" code="03" title="Engineering Arsenal">
+        <p>body</p>
+      </SectionShell>,
+    );
+    const heading = screen.getByRole("heading", { level: 2, name: "Engineering Arsenal" });
+    expect(heading.querySelectorAll("[aria-hidden='true'] span.overflow-hidden")).toHaveLength(2);
+    const ticker = container.querySelector("[data-code-ticker]");
+    expect(ticker).not.toBeNull();
+    expect(ticker?.closest("[aria-hidden='true']")).not.toBeNull();
+    // Each digit is a 0-9 column; the readable code stays available once.
+    expect(ticker?.children).toHaveLength(2);
+    expect(screen.getAllByText("03")).toHaveLength(1);
+  });
+
+  it("renders the plain code and a static title under reduced motion", () => {
+    const restore = mockMatchMedia(["prefers-reduced-motion"]);
+    try {
+      const { container } = render(
+        <SectionShell id="arsenal" code="03" title="Engineering Arsenal">
+          <p>body</p>
+        </SectionShell>,
+      );
+      expect(container.querySelector("[data-code-ticker]")).toBeNull();
+      expect(screen.getByText("03")).toBeInTheDocument();
+    } finally {
+      restore();
+    }
   });
 });

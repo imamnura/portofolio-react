@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { Fragment } from "react";
 import { usePrefersReducedMotion } from "../../../hooks/usePrefersReducedMotion";
-import { maskReveal } from "../../../motion/variants";
+import { maskRevealStagger } from "../../../motion/variants";
 
 type HeroNameProps = {
   name: string;
@@ -23,6 +23,8 @@ export function HeroName({ name, delay = 0, className = "" }: HeroNameProps) {
   const reduced = usePrefersReducedMotion();
   const words = name.split(/\s+/).filter(Boolean);
   const lines = words.length > 1 ? [words.slice(0, -1), words.slice(-1)] : [words];
+  // Per-character delay inside the variant (a `transition` prop would be overridden by it).
+  const variants = maskRevealStagger(CHAR_STAGGER, delay);
   const starts = lines.map((_, li) =>
     lines.slice(0, li).reduce((n, line) => n + line.join("").length, 0),
   );
@@ -57,13 +59,10 @@ export function HeroName({ name, delay = 0, className = "" }: HeroNameProps) {
                           key={key}
                           data-name-char
                           className="inline-block"
-                          variants={maskReveal}
+                          variants={variants}
+                          custom={offset + ci}
                           initial="hidden"
                           animate="show"
-                          transition={{
-                            ...maskReveal.show.transition,
-                            delay: delay + (offset + ci) * CHAR_STAGGER,
-                          }}
                         >
                           {ch}
                         </motion.span>

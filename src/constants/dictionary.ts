@@ -107,7 +107,6 @@ export const DICT = {
       hintDismiss: "Tutup pemberitahuan animasi",
       marquee: "Teknologi yang saya pakai",
       pauseMarquee: "Jeda pita teknologi",
-      playMarquee: "Putar pita teknologi",
     },
     errors: {
       sectionsFailed: "Sebagian halaman gagal dimuat. Periksa koneksi Anda lalu muat ulang.",
@@ -293,7 +292,6 @@ export const DICT = {
       hintDismiss: "Dismiss the motion notice",
       marquee: "Technologies I work with",
       pauseMarquee: "Pause the tech ticker",
-      playMarquee: "Play the tech ticker",
     },
     errors: {
       sectionsFailed: "Part of the page failed to load. Check your connection, then reload.",

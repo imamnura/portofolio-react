@@ -143,6 +143,46 @@ body {
   }
 }
 
+/* Section rules draw in from the left (SectionShell). */
+@keyframes draw-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Hero grid drifts one cell diagonally, then loops seamlessly (the layer overhangs one cell). */
+@keyframes grid-drift {
+  to {
+    transform: translate3d(32px, 32px, 0);
+  }
+}
+
+/* Floating annotation labels. */
+@keyframes float-y {
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+/* Tech ticker: the track holds two copies, so -50% lands exactly on the start of the second. */
+@keyframes marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* Typing caret after the tagline: blinks a few times, then stays hidden. */
+@keyframes caret {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
 /*
  * Safety net: with Motion off nothing loops, whatever class slipped through (motion-on: is the
  * normal gate). Transitions stay, they only answer the user's own hover / press.

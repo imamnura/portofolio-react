@@ -53,4 +53,19 @@ describe("SplitText", () => {
     expect(hidden.textContent).toBe("A\u00a0B");
     expect(hidden.textContent).not.toContain(" ");
   });
+
+  it("with trigger=view keeps the tokens masked until the text scrolls into view", () => {
+    const { container } = render(<SplitText text="ENGINEERING ARSENAL" as="h2" trigger="view" />);
+    const tokens = container.querySelectorAll("[aria-hidden='true'] span.inline-block > span");
+    expect(tokens).toHaveLength(2);
+    for (const token of tokens) expect((token as HTMLElement).style.opacity).toBe("0");
+    expect(
+      screen.getByRole("heading", { level: 2, name: "ENGINEERING ARSENAL" }),
+    ).toBeInTheDocument();
+  });
+
+  it("forwards an id to the wrapper (for aria-labelledby)", () => {
+    render(<SplitText text="Records" as="h2" id="records-title" />);
+    expect(screen.getByRole("heading", { level: 2 })).toHaveAttribute("id", "records-title");
+  });
 });
