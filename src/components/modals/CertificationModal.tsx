@@ -43,7 +43,7 @@ export function CertificationModal({ cert, onClose }: CertificationModalProps) {
       <button
         type="button"
         onClick={onClose}
-        className="focus-ring mt-8 w-full border-thick bg-ink py-3 font-mono text-sm font-bold uppercase tracking-wider text-surface transition-transform hover:-translate-y-0.5 hover:shadow-hard motion-reduce:translate-none"
+        className="focus-ring mt-8 w-full border-thick bg-ink py-3 font-mono text-sm font-bold uppercase tracking-wider text-surface transition-transform hover:-translate-y-0.5 hover:shadow-hard motion-off:translate-none"
       >
         {t.contactModal.close}
       </button>

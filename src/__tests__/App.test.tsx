@@ -6,6 +6,8 @@ import { BOOT_STORAGE_KEY } from "../components/sections/hero/BootSequence";
 import { DATA } from "../constants/data";
 import { DICT } from "../constants/dictionary";
 import { SECTION_ORDER } from "../constants/sections";
+import { MOTION_STORAGE_KEY } from "../hooks/useMotionPreference";
+import { mockMatchMedia } from "../test/mockMedia";
 
 // Never pull three / R3F into jsdom, even if a capability check were to pass.
 vi.mock("../components/three/CoreScene", () => ({ default: () => null }));
@@ -175,6 +177,26 @@ describe("App", { timeout: 15_000 }, () => {
       }),
     );
     expect(await screen.findByRole("dialog", { name: first.title })).toBeInTheDocument();
+  });
+
+  it("lets the visitor override an OS reduce request from the hint or the navbar", async () => {
+    const restore = mockMatchMedia(["prefers-reduced-motion"]);
+    try {
+      const { user } = await renderApp();
+      expect(document.documentElement.dataset.motion).toBe("off");
+      const nav = screen.getByRole("navigation", { name: id.a11y.mainNav });
+      const toggle = within(nav).getByRole("button", { name: new RegExp(`^${id.motion.label}:`) });
+      expect(toggle).toHaveAttribute("data-motion-mode", "system");
+      expect(screen.getByText(id.motion.hint).closest("[role=status]")).not.toBeNull();
+
+      await user.click(screen.getByRole("button", { name: id.motion.hintOn }));
+      expect(document.documentElement.dataset.motion).toBe("on");
+      expect(toggle).toHaveAttribute("data-motion-mode", "on");
+      expect(screen.queryByText(id.motion.hint)).not.toBeInTheDocument();
+    } finally {
+      restore();
+      window.localStorage.removeItem(MOTION_STORAGE_KEY);
+    }
   });
 
   it("contains no legacy Uchiha theme copy", async () => {

@@ -2,10 +2,22 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DICT } from "../../../../constants";
 import { LangProvider } from "../../../../hooks/useLang";
+import {
+  MOTION_STORAGE_KEY,
+  MotionProvider,
+  useMotionPreference,
+} from "../../../../hooks/useMotionPreference";
 import { mockMatchMedia } from "../../../../test/mockMedia";
 import { BootSequence, shouldSkipBoot } from "../BootSequence";
 
 const BOOT_KEY = "af:booted";
+
+/** Exposes the motion API of the surrounding MotionProvider to the test. */
+const grabbed: { api: ReturnType<typeof useMotionPreference> | null } = { api: null };
+function Grab() {
+  grabbed.api = useMotionPreference();
+  return null;
+}
 
 function renderBoot(onDone = vi.fn()) {
   const utils = render(
@@ -48,6 +60,56 @@ describe("BootSequence", () => {
     } finally {
       restore();
     }
+  });
+
+  it("plays under an OS reduce request when the user turned Motion on", () => {
+    const restore = mockMatchMedia(["prefers-reduced-motion"]);
+    window.localStorage.setItem(MOTION_STORAGE_KEY, "on");
+    try {
+      expect(shouldSkipBoot()).toBe(false);
+      const onDone = vi.fn();
+      render(
+        <MotionProvider>
+          <LangProvider initial="en">
+            <BootSequence onDone={onDone} />
+          </LangProvider>
+        </MotionProvider>,
+      );
+      expect(screen.getByRole("button", { name: DICT.en.hero2.skipBoot })).toBeInTheDocument();
+      expect(onDone).not.toHaveBeenCalled();
+    } finally {
+      restore();
+      window.localStorage.clear();
+    }
+  });
+
+  it("is skipped when the user turned Motion off, even if the OS allows motion", () => {
+    window.localStorage.setItem(MOTION_STORAGE_KEY, "off");
+    try {
+      expect(shouldSkipBoot()).toBe(true);
+      const { container, onDone } = renderBoot();
+      expect(container).toBeEmptyDOMElement();
+      expect(onDone).toHaveBeenCalledTimes(1);
+    } finally {
+      window.localStorage.clear();
+    }
+  });
+
+  it("drops the overlay at once when Motion is switched off mid-boot", () => {
+    const onDone = vi.fn();
+    render(
+      <MotionProvider>
+        <Grab />
+        <LangProvider initial="en">
+          <BootSequence onDone={onDone} />
+        </LangProvider>
+      </MotionProvider>,
+    );
+    expect(screen.getByRole("button", { name: DICT.en.hero2.skipBoot })).toBeInTheDocument();
+    act(() => grabbed.api?.setMode("off"));
+    expect(screen.queryByRole("button", { name: DICT.en.hero2.skipBoot })).not.toBeInTheDocument();
+    expect(onDone).toHaveBeenCalledTimes(1);
+    window.localStorage.clear();
   });
 
   it("Skip calls onDone once and stores the booted flag", () => {

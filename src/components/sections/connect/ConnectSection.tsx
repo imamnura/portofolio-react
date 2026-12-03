@@ -128,7 +128,7 @@ export function ConnectSection() {
                     <ArrowUpRight
                       size={18}
                       aria-hidden="true"
-                      className="shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-focus-visible:-translate-y-0.5 group-focus-visible:translate-x-0.5 motion-reduce:transition-none"
+                      className="shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-focus-visible:-translate-y-0.5 group-focus-visible:translate-x-0.5 motion-off:transition-none"
                     />
                   </a>
                 </li>

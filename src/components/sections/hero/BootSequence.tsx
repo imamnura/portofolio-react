@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLang } from "../../../hooks/useLang";
+import { isMotionReduced } from "../../../hooks/useMotionPreference";
 import { usePrefersReducedMotion } from "../../../hooks/usePrefersReducedMotion";
 
 export const BOOT_STORAGE_KEY = "af:booted";
@@ -19,19 +20,14 @@ function readBooted(): boolean {
 }
 
 /**
- * True when the boot overlay will not play: the session already booted, or the user prefers
- * reduced motion. BootSequence uses it for its own bypass; parents use it to initialise the
- * hero's `ready` flag so content is never left waiting on an overlay that will not run:
+ * True when the boot overlay will not play: the session already booted, or motion is reduced
+ * (Motion "off", or "system" with an OS reduce request; Motion "on" plays it regardless of the
+ * OS). BootSequence uses it for its own bypass; parents use it to initialise the hero's `ready`
+ * flag so content is never left waiting on an overlay that will not run:
  * `const [booted, setBooted] = useState(shouldSkipBoot);`
  */
 export function shouldSkipBoot(): boolean {
-  let reduced = false;
-  try {
-    reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  } catch {
-    reduced = false;
-  }
-  return reduced || readBooted();
+  return isMotionReduced() || readBooted();
 }
 
 /** Blur the focused element if it lives inside `root`, so focus falls back to the document. */
@@ -126,7 +122,7 @@ export function BootSequence({ onDone }: BootSequenceProps) {
     return () => window.clearTimeout(id);
   }, [phase]);
 
-  // Reduced motion switched on mid-boot: drop the overlay at once.
+  // Motion reduced mid-boot (OS setting or the navbar Motion control): drop the overlay at once.
   useEffect(() => {
     if (reduced && running) {
       markBooted();

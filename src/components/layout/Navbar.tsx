@@ -5,6 +5,7 @@ import { useActiveSection } from "../../hooks/useActiveSection";
 import { useLang } from "../../hooks/useLang";
 import { useTheme } from "../../hooks/useTheme";
 import { MagneticButton } from "../ui/MagneticButton";
+import { MotionToggle } from "./MotionToggle";
 
 const controlClass =
   "focus-ring inline-flex h-10 min-w-10 items-center justify-center border-thick bg-surface px-2 font-mono text-xs font-bold uppercase text-ink transition-colors hover:bg-surface-2";
@@ -47,7 +48,7 @@ export function Navbar() {
             IA<span className="sr-only"> — {t.sections.hero.title}</span>
           </a>
 
-          <div className="hidden items-center gap-6 md:flex">
+          <div className="hidden items-center gap-4 md:flex lg:gap-6">
             {NAV_SECTIONS.map((id) => (
               <a
                 key={id}
@@ -85,6 +86,7 @@ export function Navbar() {
                 <Moon size={16} aria-hidden="true" />
               )}
             </button>
+            <MotionToggle className={`${controlClass} gap-1.5 tracking-wider`} />
             <MagneticButton
               as="a"
               href="#connect"

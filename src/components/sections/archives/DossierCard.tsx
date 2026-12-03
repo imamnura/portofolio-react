@@ -12,7 +12,7 @@ import { TiltCard } from "../../ui/TiltCard";
 type DossierCardProps = { project: Project; index: number };
 
 const imageClass =
-  "absolute inset-x-0 -top-[10%] h-[120%] w-full object-cover transition-[scale] duration-700 ease-out group-hover:scale-105 group-focus-within:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100 motion-reduce:group-focus-within:scale-100";
+  "absolute inset-x-0 -top-[10%] h-[120%] w-full object-cover transition-[scale] duration-700 ease-out group-hover:scale-105 group-focus-within:scale-105 motion-off:transition-none motion-off:group-hover:scale-100 motion-off:group-focus-within:scale-100";
 
 export function DossierCard({ project, index }: DossierCardProps) {
   const { lang, t } = useLang();
@@ -40,7 +40,7 @@ export function DossierCard({ project, index }: DossierCardProps) {
     <TiltCard max={5} className="h-full">
       <article
         aria-labelledby={titleId}
-        className="group relative flex h-full flex-col border-thick bg-surface-2 shadow-hard transition-transform duration-300 focus-within:-translate-y-1 hover:-translate-y-1 motion-reduce:translate-none"
+        className="group relative flex h-full flex-col border-thick bg-surface-2 shadow-hard transition-transform duration-300 focus-within:-translate-y-1 hover:-translate-y-1 motion-off:translate-none"
       >
         <div
           ref={frameRef}
@@ -105,7 +105,7 @@ export function DossierCard({ project, index }: DossierCardProps) {
               <ArrowRight
                 size={16}
                 aria-hidden="true"
-                className="transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
+                className="transition-transform group-hover:translate-x-1 motion-off:transition-none"
               />
             </button>
             {hasLive ? (

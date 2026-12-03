@@ -70,7 +70,7 @@ export function SubMissionPanel({ mission, index }: SubMissionPanelProps) {
           href={mission.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="focus-ring mt-5 inline-flex items-center gap-2 border-thick bg-ink px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-surface transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-hard focus-visible:-translate-y-0.5 motion-reduce:transition-none"
+          className="focus-ring mt-5 inline-flex items-center gap-2 border-thick bg-ink px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-surface transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-hard focus-visible:-translate-y-0.5 motion-off:transition-none"
         >
           {t.missions2.visit}
           <span className="sr-only">{`: ${mission.title}`}</span>

@@ -16,7 +16,7 @@ export function StatusPanel({ items, className = "" }: StatusPanelProps) {
           SYS/STATUS
         </p>
         <span aria-hidden="true" className="inline-flex items-center gap-1.5">
-          <span className="h-2 w-2 bg-accent motion-safe:animate-pulse" />
+          <span className="h-2 w-2 bg-accent motion-on:animate-pulse" />
           RX
         </span>
       </div>

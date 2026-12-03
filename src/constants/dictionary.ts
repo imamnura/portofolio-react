@@ -93,6 +93,26 @@ export const DICT = {
       scrollHint: "Gulir untuk menjelajah",
       skipBoot: "Lewati",
     },
+    motion: {
+      label: "Animasi",
+      modes: { system: "Otomatis", on: "Aktif", off: "Mati" },
+      describe: {
+        system: "mengikuti pengaturan sistem",
+        on: "selalu aktif",
+        off: "dimatikan",
+      },
+      change: "klik untuk mengganti",
+      hint: "Animasi dimatikan karena sistem Anda meminta gerakan dikurangi. Nyalakan animasi?",
+      hintOn: "Nyalakan animasi",
+      hintDismiss: "Tutup pemberitahuan animasi",
+      marquee: "Teknologi yang saya pakai",
+      pauseMarquee: "Jeda pita teknologi",
+      playMarquee: "Putar pita teknologi",
+    },
+    errors: {
+      sectionsFailed: "Sebagian halaman gagal dimuat. Periksa koneksi Anda lalu muat ulang.",
+      reload: "Muat ulang halaman",
+    },
     boot: {
       lines: [
         "> menginisialisasi mission control...",
@@ -258,6 +278,26 @@ export const DICT = {
       status: ["SYSTEM: ONLINE", "ROLE: FRONTEND ENGINEER", "BASE: JAKARTA, ID"],
       scrollHint: "Scroll to explore",
       skipBoot: "Skip",
+    },
+    motion: {
+      label: "Motion",
+      modes: { system: "Auto", on: "On", off: "Off" },
+      describe: {
+        system: "follows your system setting",
+        on: "always on",
+        off: "turned off",
+      },
+      change: "click to change",
+      hint: "Animations are off because your system requests reduced motion. Turn Motion on?",
+      hintOn: "Turn Motion on",
+      hintDismiss: "Dismiss the motion notice",
+      marquee: "Technologies I work with",
+      pauseMarquee: "Pause the tech ticker",
+      playMarquee: "Play the tech ticker",
+    },
+    errors: {
+      sectionsFailed: "Part of the page failed to load. Check your connection, then reload.",
+      reload: "Reload the page",
     },
     boot: {
       lines: [

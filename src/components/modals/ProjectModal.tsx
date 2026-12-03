@@ -159,7 +159,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                 href={project.demoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="focus-ring mt-6 inline-flex w-full items-center justify-center gap-2 border-thick bg-ink px-5 py-3 font-mono text-sm font-bold uppercase tracking-wider text-surface transition-transform hover:-translate-y-0.5 hover:shadow-hard motion-reduce:translate-none"
+                className="focus-ring mt-6 inline-flex w-full items-center justify-center gap-2 border-thick bg-ink px-5 py-3 font-mono text-sm font-bold uppercase tracking-wider text-surface transition-transform hover:-translate-y-0.5 hover:shadow-hard motion-off:translate-none"
               >
                 {t.archives2.live}
                 <span className="sr-only">{`: ${project.title}`}</span>

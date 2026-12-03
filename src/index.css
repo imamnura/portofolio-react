@@ -3,6 +3,14 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
+ * Motion variants keyed on <html data-motion="on|off">, which MotionProvider sets from the user's
+ * Motion mode + the OS preference (layout phase, before first paint). Use these instead of
+ * Tailwind's motion-safe / motion-reduce, which only see the OS and ignore the navbar control.
+ */
+@custom-variant motion-on (&:where([data-motion="on"] *));
+@custom-variant motion-off (&:where([data-motion="off"] *));
+
+/*
  * Palette (blue revision): frost #F3F6FC, mist #E4EAF6, navy #0B1220, graphite #162033,
  * electric blue #2B55F5 (lifted to #6F8CFF on dark), cyan signal #35D4FF, steel #7C879C.
  * Contrast (computed, see the QA report): ink on surface 17.3:1, blue on surface 5.21:1,
@@ -128,11 +136,29 @@ body {
 }
 
 /* --- Motion ------------------------------------------------------------ */
-/* Used by the hero orbit / core fallback SVGs via `motion-safe:animate-[spin-slow_...]`. */
+/* Used by the hero orbit / core fallback SVGs via `motion-on:animate-[spin-slow_...]`. */
 @keyframes spin-slow {
   to {
     transform: rotate(360deg);
   }
+}
+
+/*
+ * Safety net: with Motion off nothing loops, whatever class slipped through (motion-on: is the
+ * normal gate). Transitions stay, they only answer the user's own hover / press.
+ */
+[data-motion="off"] *,
+[data-motion="off"] *::before,
+[data-motion="off"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  scroll-behavior: auto !important;
+}
+
+/* Loops pause while their container is off screen (useOffscreenPause sets the attribute). */
+[data-offscreen="true"] *,
+[data-offscreen="true"] {
+  animation-play-state: paused !important;
 }
 
 .custom-scrollbar::-webkit-scrollbar {

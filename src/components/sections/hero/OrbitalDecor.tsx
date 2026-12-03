@@ -2,7 +2,7 @@ type OrbitalDecorProps = { className?: string };
 
 /**
  * Decorative orbital geometry behind the hero (pure SVG, aria-hidden).
- * Rotation is opt-in via `motion-safe`, so reduced-motion users get a static drawing.
+ * Rotation is opt-in via `motion-on` (html[data-motion]), so with Motion off it is a static drawing.
  */
 export function OrbitalDecor({ className = "" }: OrbitalDecorProps) {
   return (
@@ -18,7 +18,7 @@ export function OrbitalDecor({ className = "" }: OrbitalDecorProps) {
           <circle cx="400" cy="400" r="300" strokeWidth="1" strokeDasharray="1 7" />
           <path d="M400 4 V40 M400 760 V796 M4 400 H40 M760 400 H796" strokeWidth="2" />
         </g>
-        <g className="origin-center [transform-box:view-box] motion-safe:animate-[spin-slow_120s_linear_infinite]">
+        <g className="origin-center [transform-box:view-box] motion-on:animate-[spin-slow_120s_linear_infinite]">
           <ellipse
             cx="400"
             cy="400"
@@ -47,7 +47,7 @@ export function OrbitalDecor({ className = "" }: OrbitalDecorProps) {
             strokeWidth="1.5"
           />
         </g>
-        <g className="origin-center [transform-box:view-box] motion-safe:animate-[spin-slow_160s_linear_infinite_reverse]">
+        <g className="origin-center [transform-box:view-box] motion-on:animate-[spin-slow_160s_linear_infinite_reverse]">
           <ellipse
             cx="400"
             cy="400"

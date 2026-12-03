@@ -131,13 +131,13 @@ export function MissionCard({ experience, code }: MissionCardProps) {
             aria-expanded={open}
             aria-controls={panelId}
             onClick={() => setOpen((v) => !v)}
-            className="focus-ring mt-8 inline-flex items-center gap-3 border-thick bg-ink px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-surface transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-hard focus-visible:-translate-y-0.5 motion-reduce:transition-none"
+            className="focus-ring mt-8 inline-flex items-center gap-3 border-thick bg-ink px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-surface transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-hard focus-visible:-translate-y-0.5 motion-off:transition-none"
           >
             <span>{open ? t.missions2.collapse : t.missions2.expand}</span>
             <span className="border border-current px-1.5">{missions.length}</span>
             <span
               aria-hidden="true"
-              className={`inline-block transition-transform duration-300 motion-reduce:transition-none ${open ? "rotate-180" : ""}`}
+              className={`inline-block transition-transform duration-300 motion-off:transition-none ${open ? "rotate-180" : ""}`}
             >
               ▾
             </span>

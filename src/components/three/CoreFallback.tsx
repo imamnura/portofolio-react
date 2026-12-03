@@ -9,7 +9,7 @@ const RING_TICKS = Array.from({ length: 72 }, (_, i) => i * 5);
  * Static SVG intelligence core: concentric rings, tilted orbits and a gradient sphere.
  * It is the paint-time placeholder for the lazy WebGL core and the permanent fallback for
  * no-WebGL, reduced motion and low-end devices. Slow ring rotation runs only with
- * `motion-safe`, so reduced-motion users get a fully static image.
+ * `motion-on` (html[data-motion]), so with Motion off it is a fully static image.
  */
 export function CoreFallback({ className = "" }: CoreFallbackProps) {
   const { t } = useLang();
@@ -52,7 +52,7 @@ export function CoreFallback({ className = "" }: CoreFallbackProps) {
       <circle cx="200" cy="200" r="170" fill={`url(#${glow})`} />
 
       {/* Outer measurement ring with ticks */}
-      <g className="origin-center [transform-box:view-box] motion-safe:animate-[spin-slow_90s_linear_infinite]">
+      <g className="origin-center [transform-box:view-box] motion-on:animate-[spin-slow_90s_linear_infinite]">
         <circle cx="200" cy="200" r="188" fill="none" stroke="currentColor" strokeWidth="1" />
         {RING_TICKS.map((deg) => (
           <line
@@ -69,7 +69,7 @@ export function CoreFallback({ className = "" }: CoreFallbackProps) {
       </g>
 
       {/* Dashed inner ring, counter-rotating */}
-      <g className="origin-center [transform-box:view-box] motion-safe:animate-[spin-slow_60s_linear_infinite_reverse]">
+      <g className="origin-center [transform-box:view-box] motion-on:animate-[spin-slow_60s_linear_infinite_reverse]">
         <circle
           cx="200"
           cy="200"

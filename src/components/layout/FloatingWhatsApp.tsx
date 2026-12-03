@@ -79,7 +79,7 @@ export function FloatingWhatsApp({
       aria-label={t.a11y.whatsappContact}
       data-state={hidden ? "hidden" : "visible"}
       tabIndex={hidden ? -1 : undefined}
-      className={`focus-ring fixed right-[max(1rem,env(safe-area-inset-right,0px))] bottom-[max(1rem,env(safe-area-inset-bottom,0px))] z-40 inline-flex h-14 w-14 items-center justify-center border-2 border-ink bg-ink text-surface shadow-hard transition-[opacity,transform,visibility] duration-200 motion-reduce:transition-none sm:right-[max(1.5rem,env(safe-area-inset-right,0px))] sm:bottom-[max(1.5rem,env(safe-area-inset-bottom,0px))] ${
+      className={`focus-ring fixed right-[max(1rem,env(safe-area-inset-right,0px))] bottom-[max(1rem,env(safe-area-inset-bottom,0px))] z-40 inline-flex h-14 w-14 items-center justify-center border-2 border-ink bg-ink text-surface shadow-hard transition-[opacity,transform,visibility] duration-200 motion-off:transition-none sm:right-[max(1.5rem,env(safe-area-inset-right,0px))] sm:bottom-[max(1.5rem,env(safe-area-inset-bottom,0px))] ${
         hidden
           ? "pointer-events-none invisible translate-y-4 opacity-0"
           : "visible translate-y-0 opacity-100 hover:-translate-y-0.5"

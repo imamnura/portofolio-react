@@ -118,11 +118,11 @@ export function ContactModal({ onClose, contactStatus, onSubmit }: ContactModalP
             <button
               type="submit"
               disabled={isSubmitting}
-              className="focus-ring flex w-full items-center justify-center gap-3 border-thick bg-ink py-4 font-mono text-sm font-bold uppercase tracking-wider text-surface transition-transform hover:-translate-y-0.5 hover:shadow-hard disabled:cursor-not-allowed disabled:opacity-80 disabled:hover:translate-y-0 disabled:hover:shadow-none motion-reduce:translate-none"
+              className="focus-ring flex w-full items-center justify-center gap-3 border-thick bg-ink py-4 font-mono text-sm font-bold uppercase tracking-wider text-surface transition-transform hover:-translate-y-0.5 hover:shadow-hard disabled:cursor-not-allowed disabled:opacity-80 disabled:hover:translate-y-0 disabled:hover:shadow-none motion-off:translate-none"
             >
               {isSubmitting ? (
                 <>
-                  <LoaderCircle size={18} aria-hidden="true" className="motion-safe:animate-spin" />
+                  <LoaderCircle size={18} aria-hidden="true" className="motion-on:animate-spin" />
                   {t.contactModal.sending}
                 </>
               ) : (

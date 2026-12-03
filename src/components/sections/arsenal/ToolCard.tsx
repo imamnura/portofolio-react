@@ -7,7 +7,7 @@ export function ToolCard({ name }: { name: string }) {
   const showImage = icon !== null && !failed;
 
   return (
-    <li className="group relative flex items-center gap-3 border-thick bg-surface p-3 transition-transform duration-200 hover:-translate-y-1 hover:shadow-hard motion-reduce:transition-none">
+    <li className="group relative flex items-center gap-3 border-thick bg-surface p-3 transition-transform duration-200 hover:-translate-y-1 hover:shadow-hard motion-off:transition-none">
       <span className="flex h-10 w-10 shrink-0 items-center justify-center border-thick bg-surface-2">
         {showImage ? (
           <img
@@ -30,7 +30,7 @@ export function ToolCard({ name }: { name: string }) {
       </span>
       <span
         aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 bg-accent transition-transform duration-300 group-hover:scale-x-100 motion-reduce:transition-none"
+        className="absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 bg-accent transition-transform duration-300 group-hover:scale-x-100 motion-off:transition-none"
       />
     </li>
   );

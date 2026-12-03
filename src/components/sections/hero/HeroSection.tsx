@@ -181,7 +181,7 @@ export function HeroSection({ ready = true, core }: HeroSectionProps) {
               <span
                 className={`absolute -bottom-3 left-6 inline-flex items-center gap-2 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.2em] lg:-top-3 lg:right-6 lg:bottom-auto lg:left-auto ${DARK_PANEL}`}
               >
-                <span className="h-1.5 w-1.5 bg-signal motion-safe:animate-pulse" />
+                <span className="h-1.5 w-1.5 bg-signal motion-on:animate-pulse" />
                 CORE/AF-01
               </span>
               <span className="absolute right-2 bottom-8 hidden font-mono text-[10px] uppercase tracking-[0.2em] text-ink-soft [writing-mode:vertical-rl] sm:block">
@@ -243,7 +243,7 @@ export function HeroSection({ ready = true, core }: HeroSectionProps) {
         >
           <a href="#operator" className="focus-ring inline-flex items-center gap-3 py-1 text-ink">
             <span className="inline-flex h-8 w-8 items-center justify-center border-2 border-ink">
-              <ArrowDown size={14} aria-hidden="true" className="motion-safe:animate-bounce" />
+              <ArrowDown size={14} aria-hidden="true" className="motion-on:animate-bounce" />
             </span>
             {t.hero2.scrollHint}
           </a>

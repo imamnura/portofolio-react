@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DATA, DICT } from "../../../../constants";
@@ -188,10 +188,11 @@ describe("Hero intelligence core: enabled", () => {
     spies.throwOnRender = true;
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
     const { container } = renderHero();
+    // Two idle steps (WebGL probe, then scene mount) before the lazy scene renders.
+    await waitFor(() => expect(spies.sceneRender).toHaveBeenCalled());
     await act(async () => {
-      await new Promise((r) => setTimeout(r, 50));
+      await new Promise((r) => setTimeout(r, 20));
     });
-    expect(spies.sceneRender).toHaveBeenCalled();
     expect(screen.queryByTestId("core-scene-stub")).not.toBeInTheDocument();
     expect(coreRoot(container)).toHaveAttribute("data-state", "fallback");
     expect(fallbackImg()).toBeInTheDocument();
