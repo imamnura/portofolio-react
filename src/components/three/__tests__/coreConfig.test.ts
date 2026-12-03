@@ -10,13 +10,30 @@ import {
   PARTICLES,
 } from "../coreConfig";
 
-const PALETTE = ["#17191B", "#25292C", "#F4F0E7", "#FF6038", "#B6FF6A", "#92938E", "#E9E5DA"];
+// Blue revision palette (index.css tokens, both themes).
+const PALETTE = [
+  "#F3F6FC",
+  "#E4EAF6",
+  "#0B1220",
+  "#162033",
+  "#2B55F5",
+  "#6F8CFF",
+  "#35D4FF",
+  "#7C879C",
+];
 
 describe("coreConfig constants", () => {
   it("uses only design-palette colors", () => {
     for (const hex of Object.values(CORE_COLORS)) {
       expect(PALETTE).toContain(hex);
     }
+  });
+
+  it("is a cool metallic navy / blue scheme with cyan accents (no warm hues)", () => {
+    expect(CORE_COLORS.blue).toBe("#2B55F5");
+    expect(CORE_COLORS.cyan).toBe("#35D4FF");
+    expect(Object.keys(CORE_COLORS)).not.toContain("orange");
+    expect(Object.keys(CORE_COLORS)).not.toContain("lime");
   });
 
   it("keeps the particle budget at or under 300", () => {
@@ -29,7 +46,7 @@ describe("coreConfig constants", () => {
     expect(ORBITS.length).toBeLessThanOrEqual(5);
   });
 
-  it("uses orange and lime sparingly (at most one orbit each)", () => {
+  it("uses the blue accent and cyan signal sparingly (at most one orbit each)", () => {
     expect(ORBITS.filter((o) => o.tone === "accent").length).toBeLessThanOrEqual(1);
     expect(ORBITS.filter((o) => o.tone === "signal").length).toBeLessThanOrEqual(1);
   });

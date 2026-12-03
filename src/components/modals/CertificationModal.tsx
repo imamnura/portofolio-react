@@ -19,7 +19,7 @@ export function CertificationModal({ cert, onClose }: CertificationModalProps) {
       <div className="flex items-start justify-between gap-4">
         <span
           aria-hidden="true"
-          className="flex h-14 w-14 items-center justify-center border-thick bg-accent text-ink dark:text-surface"
+          className="flex h-14 w-14 items-center justify-center border-thick bg-accent text-on-accent"
         >
           <Award size={28} />
         </span>

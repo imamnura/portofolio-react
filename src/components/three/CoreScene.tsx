@@ -79,21 +79,21 @@ function createAssets() {
       flatShading: true,
     }),
     shell: new MeshBasicMaterial({
-      color: CORE_COLORS.charcoal,
+      color: CORE_COLORS.navy,
       wireframe: true,
       transparent: true,
       opacity: 0.3,
       depthWrite: false,
     }),
     halo: new MeshBasicMaterial({
-      color: CORE_COLORS.orange,
+      color: CORE_COLORS.blue,
       side: BackSide,
       transparent: true,
       opacity: 0.12,
       depthWrite: false,
     }),
     particles: new PointsMaterial({
-      color: CORE_COLORS.charcoal,
+      color: CORE_COLORS.navy,
       size: PARTICLES.size,
       sizeAttenuation: true,
       transparent: true,
@@ -101,35 +101,35 @@ function createAssets() {
       depthWrite: false,
     }),
     ring: new MeshBasicMaterial({
-      color: CORE_COLORS.charcoal,
+      color: CORE_COLORS.navy,
       transparent: true,
       opacity: 0.28,
       depthWrite: false,
     }),
     tones: {
       accent: new MeshStandardMaterial({
-        color: CORE_COLORS.orange,
-        emissive: CORE_COLORS.orange,
+        color: CORE_COLORS.blue,
+        emissive: CORE_COLORS.blue,
         emissiveIntensity: 0.55,
         roughness: 0.45,
         metalness: 0.1,
         flatShading: true,
       }),
       signal: new MeshStandardMaterial({
-        color: CORE_COLORS.lime,
-        emissive: CORE_COLORS.lime,
+        color: CORE_COLORS.cyan,
+        emissive: CORE_COLORS.cyan,
         emissiveIntensity: 0.3,
         roughness: 0.5,
         metalness: 0.1,
         flatShading: true,
       }),
       metal: new MeshStandardMaterial({
-        color: CORE_COLORS.muted,
+        color: CORE_COLORS.steel,
         metalness: 0.9,
         roughness: 0.25,
         flatShading: true,
       }),
-      ink: new MeshBasicMaterial({ color: CORE_COLORS.charcoal }),
+      ink: new MeshBasicMaterial({ color: CORE_COLORS.navy }),
     } satisfies Record<OrbitTone, Material>,
   };
 
@@ -161,13 +161,13 @@ function disposeAssets({ geometries, materials }: CoreAssets) {
 
 /** Theme-dependent colors: ink lines and particles flip with the `.dark` class on <html>. */
 function applyTheme({ materials }: CoreAssets, dark: boolean) {
-  const ink = dark ? CORE_COLORS.ivory : CORE_COLORS.charcoal;
+  const ink = dark ? CORE_COLORS.frost : CORE_COLORS.navy;
   materials.shell.color.set(ink);
   materials.particles.color.set(ink);
   materials.ring.color.set(ink);
   materials.tones.ink.color.set(ink);
-  // Graphite steel reads on ivory; on charcoal it needs the lighter muted steel.
-  materials.core.color.set(dark ? CORE_COLORS.muted : CORE_COLORS.graphite);
+  // Graphite metal reads on frost; on navy the core takes the lifted blue so it does not sink.
+  materials.core.color.set(dark ? CORE_COLORS.blueLift : CORE_COLORS.graphite);
 }
 
 function useIsDark(): boolean {
@@ -290,8 +290,8 @@ function Orbit({ spec, ring, ringMaterial, geometry, material, energy }: OrbitPr
           scale={spec.size}
         >
           {spec.tone === "accent" ? (
-            // Moving warm key light: the orange satellite lights the core as it passes.
-            <pointLight color={CORE_COLORS.orange} intensity={2.5} distance={5} decay={2} />
+            // Moving cool key light: the blue satellite throws cyan light on the core as it passes.
+            <pointLight color={CORE_COLORS.cyan} intensity={2.5} distance={5} decay={2} />
           ) : null}
         </mesh>
       </group>
@@ -362,9 +362,9 @@ function CoreRig({ assets, inputs, container, onReady }: CoreRigProps) {
 
   return (
     <>
-      <ambientLight color={CORE_COLORS.ivory} intensity={0.35} />
-      <directionalLight color={CORE_COLORS.ivory} position={[4, 5, 6]} intensity={1.6} />
-      <directionalLight color={CORE_COLORS.lime} position={[-5, -2, -4]} intensity={0.45} />
+      <ambientLight color={CORE_COLORS.frost} intensity={0.35} />
+      <directionalLight color={CORE_COLORS.frost} position={[4, 5, 6]} intensity={1.6} />
+      <directionalLight color={CORE_COLORS.cyan} position={[-5, -2, -4]} intensity={0.45} />
       <group ref={rig} rotation={[0.18, -0.3, 0]}>
         <mesh ref={halo} geometry={geometries.halo} material={materials.halo} />
         <mesh ref={core} geometry={geometries.core} material={materials.core} />

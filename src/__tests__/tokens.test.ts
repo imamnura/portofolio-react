@@ -4,28 +4,57 @@ import { describe, expect, it } from "vitest";
 
 const css = readFileSync("src/index.css", "utf8").toLowerCase();
 
-describe("design tokens", () => {
-  it.each(["#f4f0e7", "#e9e5da", "#17191b", "#25292c", "#ff6038", "#b6ff6a", "#92938e"])(
-    "contains palette hex %s",
-    (hex) => {
-      expect(css).toContain(hex);
-    },
-  );
+/** Blue revision palette (light surface / navy ink, electric blue accent, cyan signal). */
+const PALETTE = {
+  surface: "#f3f6fc",
+  surface2: "#e4eaf6",
+  navy: "#0b1220",
+  graphite: "#162033",
+  accent: "#2b55f5",
+  accentDark: "#6f8cff",
+  signal: "#35d4ff",
+  muted: "#7c879c",
+};
 
-  it("defines a theme-independent --charcoal token exposed as a Tailwind colour", () => {
-    expect(css).toMatch(/--charcoal:\s*#17191b/);
-    expect(css).toContain("--color-charcoal: var(--charcoal)");
-    // ::selection paints through the token, not a raw hex.
-    expect(css).toMatch(/::selection\s*\{[^}]*color:\s*var\(--charcoal\)/);
+const componentSources = () =>
+  readdirSync("src/components", { recursive: true, encoding: "utf8" })
+    .filter((f) => /\.tsx?$/.test(f) && !f.includes("__tests__"))
+    .map((f) => [f, readFileSync(`src/components/${f}`, "utf8").toLowerCase()] as const);
+
+describe("design tokens", () => {
+  it.each(Object.values(PALETTE))("contains palette hex %s", (hex) => {
+    expect(css).toContain(hex);
   });
 
-  it("uses no raw charcoal hex as a Tailwind arbitrary value in components", () => {
-    const files = readdirSync("src/components", { recursive: true, encoding: "utf8" }).filter(
-      (f) => /\.tsx$/.test(f) && !f.includes("__tests__"),
-    );
-    for (const f of files) {
-      const src = readFileSync(`src/components/${f}`, "utf8").toLowerCase();
-      expect(src, f).not.toMatch(/\[#17191b\]/);
+  it("carries no trace of the retired orange / lime / ivory palette", () => {
+    const retired = ["#ff6038", "#b6ff6a", "#f4f0e7", "#e9e5da", "#17191b", "#25292c", "#92938e"];
+    for (const hex of retired) expect(css).not.toContain(hex);
+    for (const [f, src] of componentSources()) {
+      for (const hex of retired) expect(src, `${f} ${hex}`).not.toContain(hex);
+    }
+  });
+
+  it("defines a theme-independent --charcoal (navy) token exposed as a Tailwind colour", () => {
+    expect(css).toMatch(/--charcoal:\s*#0b1220/);
+    expect(css).toContain("--color-charcoal: var(--charcoal)");
+  });
+
+  it("paints text on accent fills through --on-accent, also for ::selection", () => {
+    expect(css).toContain("--color-on-accent: var(--on-accent)");
+    expect(css).toMatch(/::selection\s*\{[^}]*background:\s*var\(--accent\)/);
+    expect(css).toMatch(/::selection\s*\{[^}]*color:\s*var\(--on-accent\)/);
+  });
+
+  it("uses no raw palette hex as a Tailwind arbitrary value in components", () => {
+    for (const [f, src] of componentSources()) {
+      for (const hex of Object.values(PALETTE)) expect(src, f).not.toContain(`[${hex}]`);
+    }
+  });
+
+  it("no component pairs an accent fill with ink text (fails AA on blue)", () => {
+    for (const [f, src] of componentSources()) {
+      expect(src, f).not.toMatch(/bg-accent[^"`]*\btext-ink\b/);
+      expect(src, f).not.toContain("dark:text-surface");
     }
   });
 
@@ -42,11 +71,13 @@ describe("design tokens", () => {
     const body = block?.[1] ?? "";
     // Same values as the .dark block, so first paint and the hydrated theme match.
     for (const decl of [
-      "--surface: #17191b",
-      "--surface-2: #25292c",
-      "--ink: #f4f0e7",
-      "--ink-soft: #e9e5da",
-      "--focus: #ff6038",
+      "--surface: #0b1220",
+      "--surface-2: #162033",
+      "--ink: #f3f6fc",
+      "--ink-soft: #e4eaf6",
+      "--accent: #6f8cff",
+      "--on-accent: #0b1220",
+      "--focus: #6f8cff",
       "color-scheme: dark",
     ]) {
       expect(body).toContain(decl);
@@ -88,6 +119,30 @@ describe("design tokens", () => {
       expect(contrast(focus, resolve(body, "--surface"))).toBeGreaterThanOrEqual(3);
       expect(contrast(focus, resolve(body, "--surface-2"))).toBeGreaterThanOrEqual(3);
     });
+
+    // Text pairs the components rely on (WCAG 1.4.3, 4.5:1 for normal text).
+    it.each([
+      ["light", light],
+      ["dark", dark],
+    ])("%s: text pairs reach 4.5:1", (_theme, body) => {
+      const v = (name: string) => resolve(body, name);
+      const pairs: [string, string][] = [
+        ["--ink", "--surface"],
+        ["--ink", "--surface-2"],
+        ["--ink-soft", "--surface"],
+        ["--ink-soft", "--surface-2"],
+        ["--surface", "--ink"],
+        ["--on-accent", "--accent"],
+        // Accent text (name highlight, links) sits on both surfaces.
+        ["--accent", "--surface"],
+        ["--accent", "--surface-2"],
+      ];
+      for (const [fg, bg] of pairs) {
+        expect(contrast(v(fg), v(bg)), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
+      }
+      // Navy text on the cyan signal fill (contact success tile).
+      expect(contrast(v("--charcoal"), v("--signal"))).toBeGreaterThanOrEqual(4.5);
+    });
   });
 
   it.each(["--surface", "--surface-2", "--accent", "--signal", "--muted", "--line"])(
@@ -121,10 +176,10 @@ describe("index.html head", () => {
 
   it("has a theme-color per color scheme matching the surface tokens", () => {
     expect(head).toMatch(
-      /<meta\s+name="theme-color"\s+media="\(prefers-color-scheme: light\)"\s+content="#F4F0E7"\s*\/>/,
+      /<meta\s+name="theme-color"\s+media="\(prefers-color-scheme: light\)"\s+content="#F3F6FC"\s*\/>/,
     );
     expect(head).toMatch(
-      /<meta\s+name="theme-color"\s+media="\(prefers-color-scheme: dark\)"\s+content="#17191B"\s*\/>/,
+      /<meta\s+name="theme-color"\s+media="\(prefers-color-scheme: dark\)"\s+content="#0B1220"\s*\/>/,
     );
   });
 

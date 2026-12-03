@@ -88,7 +88,7 @@ export function Navbar() {
             <MagneticButton
               as="a"
               href="#connect"
-              className="focus-ring hidden border-thick bg-accent px-4 py-2 font-mono text-sm font-bold uppercase text-ink dark:text-surface sm:inline-block"
+              className="focus-ring hidden border-thick bg-accent px-4 py-2 font-mono text-sm font-bold uppercase text-on-accent sm:inline-block"
             >
               {t.nav2.connect}
             </MagneticButton>
@@ -122,7 +122,7 @@ export function Navbar() {
               <li>
                 <a
                   href="#connect"
-                  className="focus-ring mt-2 block border-thick bg-accent px-4 py-3 text-center font-mono text-sm font-bold uppercase text-ink dark:text-surface"
+                  className="focus-ring mt-2 block border-thick bg-accent px-4 py-3 text-center font-mono text-sm font-bold uppercase text-on-accent"
                 >
                   {t.nav2.connect}
                 </a>

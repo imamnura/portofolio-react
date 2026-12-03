@@ -32,7 +32,7 @@ type HeroSectionProps = {
   core?: ReactNode;
 };
 
-/** Charcoal in both themes: the only surface where lime/orange text is allowed. */
+/** Navy in both themes: the only surface where cyan signal text is allowed. */
 const DARK_PANEL = "bg-ink text-surface dark:bg-surface-2 dark:text-ink";
 
 const rise: Variants = {
@@ -117,7 +117,7 @@ export function HeroSection({ ready = true, core }: HeroSectionProps) {
           className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-ink-soft"
           {...enter(rise, 0.05)}
         >
-          <span className="border-thick bg-accent px-2 py-0.5 text-ink dark:text-surface">
+          <span className="border-thick bg-accent px-2 py-0.5 text-on-accent">
             {t.sections.hero.code}
           </span>
           <span className="text-ink">{t.sections.hero.title}</span>
@@ -200,7 +200,7 @@ export function HeroSection({ ready = true, core }: HeroSectionProps) {
               <MagneticButton
                 as="a"
                 href="#archives"
-                className={`${ctaBase} bg-accent text-ink shadow-hard transition-[translate] duration-150 active:translate-x-1 active:translate-y-1 dark:text-surface`}
+                className={`${ctaBase} bg-accent text-on-accent shadow-hard transition-[translate] duration-150 active:translate-x-1 active:translate-y-1`}
               >
                 <span>{t.hero2.ctaProjects}</span>
                 <ArrowUpRight

@@ -30,7 +30,7 @@ export function CertificationGrid({ certifications }: { certifications: Certific
               >
                 <span
                   aria-hidden="true"
-                  className="flex h-10 w-10 shrink-0 items-center justify-center border-thick bg-ink font-mono text-sm font-bold text-surface group-hover:bg-accent group-hover:text-ink dark:group-hover:text-surface"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center border-thick bg-ink font-mono text-sm font-bold text-surface group-hover:bg-accent group-hover:text-on-accent"
                 >
                   {String(index + 1).padStart(2, "0")}
                 </span>

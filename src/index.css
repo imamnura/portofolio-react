@@ -3,37 +3,41 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Palette: ivory #F4F0E7, beige #E9E5DA, charcoal #17191B, graphite #25292C,
- * orange #FF6038, lime #B6FF6A, muted gray #92938E.
+ * Palette (blue revision): frost #F3F6FC, mist #E4EAF6, navy #0B1220, graphite #162033,
+ * electric blue #2B55F5 (lifted to #6F8CFF on dark), cyan signal #35D4FF, steel #7C879C.
+ * Contrast (computed, see the QA report): ink on surface 17.3:1, blue on surface 5.21:1,
+ * on-accent on blue 5.21:1 (light) / 6.13:1 (dark), blue ring >= 4.68:1 on both light surfaces.
  */
 :root {
-  /* Agentic Frontier (light: ivory surface, charcoal ink) */
-  --surface: #f4f0e7;
-  --surface-2: #e9e5da;
-  --ink: #17191b;
-  --ink-soft: #25292c;
-  --accent: #ff6038;
-  --signal: #b6ff6a;
-  --muted: #92938e;
-  /* Theme-independent charcoal: text on accent/signal fills and the modal backdrop. */
-  --charcoal: #17191b;
-  --line: color-mix(in srgb, #17191b 18%, transparent);
-  /*
-   * Focus ring. Orange on ivory is only 2.64:1 (WCAG 1.4.11 needs 3:1), so the light theme rings
-   * in charcoal (15.5:1); the dark theme keeps the orange ring (5.86:1 on charcoal).
-   */
-  --focus: #17191b;
+  /* Agentic Frontier (light: frost surface, navy ink) */
+  --surface: #f3f6fc;
+  --surface-2: #e4eaf6;
+  --ink: #0b1220;
+  --ink-soft: #162033;
+  --accent: #2b55f5;
+  /* Text and icons on accent fills (CTAs, code badges, ::selection). */
+  --on-accent: #f3f6fc;
+  --signal: #35d4ff;
+  --muted: #7c879c;
+  /* Theme-independent navy: text on the cyan signal fill and the modal backdrop. */
+  --charcoal: #0b1220;
+  --line: color-mix(in srgb, #0b1220 18%, transparent);
+  /* Focus ring: the accent itself reaches 5.21:1 / 4.68:1 on the light surfaces (WCAG 1.4.11). */
+  --focus: #2b55f5;
   --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
   color-scheme: light;
 }
 
 .dark {
-  --surface: #17191b;
-  --surface-2: #25292c;
-  --ink: #f4f0e7;
-  --ink-soft: #e9e5da;
-  --line: color-mix(in srgb, #f4f0e7 18%, transparent);
-  --focus: #ff6038;
+  --surface: #0b1220;
+  --surface-2: #162033;
+  --ink: #f3f6fc;
+  --ink-soft: #e4eaf6;
+  /* Lifted blue: 6.13:1 on navy, 5.33:1 on graphite; navy text on it is 6.13:1. */
+  --accent: #6f8cff;
+  --on-accent: #0b1220;
+  --line: color-mix(in srgb, #f3f6fc 18%, transparent);
+  --focus: #6f8cff;
   color-scheme: dark;
 }
 
@@ -44,12 +48,14 @@
  */
 @media (prefers-color-scheme: dark) {
   :root:not(.light) {
-    --surface: #17191b;
-    --surface-2: #25292c;
-    --ink: #f4f0e7;
-    --ink-soft: #e9e5da;
-    --line: color-mix(in srgb, #f4f0e7 18%, transparent);
-    --focus: #ff6038;
+    --surface: #0b1220;
+    --surface-2: #162033;
+    --ink: #f3f6fc;
+    --ink-soft: #e4eaf6;
+    --accent: #6f8cff;
+    --on-accent: #0b1220;
+    --line: color-mix(in srgb, #f3f6fc 18%, transparent);
+    --focus: #6f8cff;
     color-scheme: dark;
   }
 }
@@ -60,6 +66,7 @@
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
   --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
   --color-signal: var(--signal);
   --color-muted: var(--muted);
   --color-line: var(--line);
@@ -84,7 +91,7 @@ body {
 
 ::selection {
   background: var(--accent);
-  color: var(--charcoal);
+  color: var(--on-accent);
 }
 
 :focus-visible {

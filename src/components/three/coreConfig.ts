@@ -3,16 +3,21 @@
  * so it can be unit-tested in jsdom and never drags three into the entry chunk.
  */
 
-/** Design palette (verbatim). The only colors the WebGL scene uses. */
+/**
+ * Design palette (verbatim, index.css tokens). The only colors the WebGL scene uses: a metallic
+ * navy / graphite core, frost light, electric blue for the halo and one satellite, cyan accents.
+ */
 export const CORE_COLORS = {
-  charcoal: "#17191B",
-  graphite: "#25292C",
-  ivory: "#F4F0E7",
-  muted: "#92938E",
-  /** Electric orange: one satellite, its moving point light and the halo glow only. */
-  orange: "#FF6038",
-  /** Lime: one satellite and a rim light only. */
-  lime: "#B6FF6A",
+  navy: "#0B1220",
+  graphite: "#162033",
+  frost: "#F3F6FC",
+  steel: "#7C879C",
+  /** Electric blue: one satellite and the halo glow only. */
+  blue: "#2B55F5",
+  /** Lifted blue: the core's metal tint on the dark theme. */
+  blueLift: "#6F8CFF",
+  /** Cyan signal: one satellite, its moving point light and a rim light only. */
+  cyan: "#35D4FF",
 } as const;
 
 export const CAMERA = {
@@ -32,7 +37,7 @@ export const PARTICLES = {
 } as const;
 
 export type OrbitShape = "octa" | "box" | "tetra" | "sphere";
-/** `ink` follows the theme (charcoal on light, ivory on dark); `metal` is graphite steel. */
+/** `ink` follows the theme (navy on light, frost on dark); `metal` is steel. */
 export type OrbitTone = "ink" | "metal" | "accent" | "signal";
 
 export type OrbitSpec = {

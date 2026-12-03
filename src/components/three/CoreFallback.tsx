@@ -33,8 +33,11 @@ export function CoreFallback({ className = "" }: CoreFallbackProps) {
             style={{ stopColor: "color-mix(in srgb, var(--accent) 45%, #ffffff)" }}
           />
           <stop offset="38%" style={{ stopColor: "var(--accent)" }} />
-          <stop offset="78%" style={{ stopColor: "#25292c" }} />
-          <stop offset="100%" style={{ stopColor: "#17191b" }} />
+          <stop
+            offset="78%"
+            style={{ stopColor: "color-mix(in srgb, var(--charcoal) 72%, var(--accent))" }}
+          />
+          <stop offset="100%" style={{ stopColor: "var(--charcoal)" }} />
         </radialGradient>
         <radialGradient id={glow} cx="50%" cy="50%" r="50%">
           <stop offset="55%" style={{ stopColor: "var(--accent)", stopOpacity: 0.22 }} />
@@ -118,8 +121,8 @@ export function CoreFallback({ className = "" }: CoreFallbackProps) {
       <g
         clipPath={`url(#${clip})`}
         fill="none"
-        stroke="#f4f0e7"
-        strokeOpacity="0.28"
+        style={{ stroke: "color-mix(in srgb, var(--signal) 55%, #ffffff)" }}
+        strokeOpacity="0.32"
         strokeWidth="1"
       >
         <ellipse cx="200" cy="200" rx="92" ry="30" />

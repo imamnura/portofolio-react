@@ -86,7 +86,7 @@ export function ConnectSection() {
             <div className="mt-10 flex flex-wrap items-center gap-4">
               <MagneticButton
                 onClick={openContact}
-                className="focus-ring inline-flex min-h-12 items-center gap-3 border-thick bg-accent px-7 py-4 font-display text-lg font-bold uppercase tracking-wide text-ink shadow-hard dark:text-surface transition-transform active:translate-x-0.5 active:translate-y-0.5"
+                className="focus-ring inline-flex min-h-12 items-center gap-3 border-thick bg-accent px-7 py-4 font-display text-lg font-bold uppercase tracking-wide text-on-accent shadow-hard transition-transform active:translate-x-0.5 active:translate-y-0.5"
               >
                 <Send size={20} aria-hidden="true" />
                 <span>{c.cta}</span>
