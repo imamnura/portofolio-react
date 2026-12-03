@@ -233,8 +233,8 @@ pnpm test:coverage   # vitest run --coverage
 
 ## Testing
 
-- **57 test files, 483 tests**, all passing (`pnpm test:run`, run twice after the blue revision).
-- **Coverage (V8, lines): 98.88 %** (statements 97.63 %, branches 93.81 %,
+- **57 test files, 492 tests**, all passing (`pnpm test:run`, run twice after the blue revision).
+- **Coverage (V8, lines): 98.88 %** (statements 97.63 %, branches 93.88 %,
   functions 98.02 %). Baseline before the redesign: 108 tests, 87.84 % lines.
 - jsdom shims (`IntersectionObserver`, `matchMedia`, `scrollIntoView`) in `src/test/setup.ts`;
   `mockMatchMedia()` in `src/test/mockMedia.ts` for theme / reduced-motion / pointer cases.
@@ -257,13 +257,13 @@ Production build (`pnpm build`), gzip sizes:
 
 | Chunk | Gzip | Loaded |
 | --- | --- | --- |
-| `index-*.js` (entry, incl. Lenis, motion provider, marquee) | 100.75 kB | initial |
-| `variants-*.js` (React, framer-motion; modulepreload) | 62.27 kB | initial |
+| `index-*.js` (entry, incl. Lenis, motion provider, marquee) | 100.85 kB | initial |
+| `variants-*.js` (React, framer-motion; modulepreload) | 62.14 kB | initial |
 | `jsx-runtime-*.js` (modulepreload) | 3.42 kB | initial |
-| **Initial JS total** | **166.44 kB** (before the blue revision 161.56 kB, budget <= 171 kB) | |
+| **Initial JS total** | **166.41 kB** (before the blue revision 161.56 kB, budget <= 171 kB) | |
 | Six section chunks + shared `SectionShell` / `TiltCard` | 1–8 kB each | lazy, requested on first render |
 | `CoreScene-*.js` (three + R3F) | 246.75 kB | async, capable desktops only, after idle |
-| `index-*.css` | 14.23 kB | initial |
+| `index-*.css` | 13.48 kB (the unused project gradient classes are gone) | initial |
 
 - Lighthouse mobile (simulated throttling) on `pnpm preview`, after the blue revision:
   **Performance 88–92, Accessibility 100, Best Practices 100, SEO 100**; LCP 2.8–2.9 s (the hero

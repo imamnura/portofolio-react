@@ -6,12 +6,17 @@ mission-control interface: *"I don't just write code. I orchestrate intelligence
 - Seven sections on one page: **Mission Control** (hero) → **Operator Profile** →
   **Engineering Arsenal** → **Career Missions** → **Mission Archives** → **Performance Records** →
   **Establish Connection**.
-- Bilingual (Indonesian default, English) and light/dark themes, both switchable at runtime.
+- Bilingual (Indonesian default, English) and light/dark themes, both switchable at runtime;
+  electric-blue / cyan palette on cool neutrals. The hero leads with the owner's name (the h1).
 - A lazy-loaded WebGL "intelligence core" in the hero (three.js + React Three Fiber) with a static
   SVG fallback for mobile, low-end devices, no WebGL and reduced motion.
-- Boot sequence on the first visit of a session, Lenis smooth scrolling, a custom cursor on fine
-  pointers, magnetic/tilt micro-interactions. All of it is switched off by
-  `prefers-reduced-motion: reduce`.
+- Motion: boot sequence on the first visit of a session, name / tagline reveals, drifting grid,
+  orbiting decor with pointer parallax, a kinetic tech marquee, scroll progress bar, section-number
+  ticker, heading and card reveals, a timeline spine that draws with scroll, Lenis smooth
+  scrolling, a custom cursor on fine pointers, magnetic/tilt micro-interactions.
+- A navbar **Motion** control (Auto / On / Off, remembered) decides whether all of that runs:
+  Auto follows `prefers-reduced-motion`, On and Off override it. Visitors whose OS asks to reduce
+  motion get a one-time, dismissible hint offering to turn Motion on.
 - Dialogs for projects (image carousel), certifications and a contact form (mock submit, no
   backend), plus a floating WhatsApp button.
 
@@ -54,21 +59,26 @@ pnpm test:coverage  # single run with V8 coverage (text + html in coverage/)
 
 ```
 src/
-├── App.tsx                 # providers + the single page (hero eager, other sections lazy)
-├── main.tsx                # entry: fonts, global CSS, MotionConfig
+├── App.tsx                 # providers (Motion > Lang > Theme > Modals) + the single page
+│                           # (hero + marquee eager, other sections lazy, retried, behind an error boundary)
+├── main.tsx                # entry: fonts, global CSS, <App/> (MotionConfig lives in MotionProvider)
 ├── index.css               # design tokens (light/dark), Tailwind theme, utilities
 ├── components/
 │   ├── icons/              # brand SVG icons
-│   ├── layout/             # Navbar, Footer, SkipLink, Cursor, FloatingWhatsApp, LegacyHashRedirect
+│   ├── layout/             # Navbar, MotionToggle, MotionHint, ScrollProgress, SectionsBoundary,
+│   │                       # Footer, SkipLink, Cursor, FloatingWhatsApp, LegacyHashRedirect
 │   ├── modals/             # DialogFrame + Project / Certification / Contact dialogs
-│   ├── sections/<name>/    # hero, operator, arsenal, missions, archives, records, connect
+│   ├── sections/<name>/    # hero, marquee (TechMarquee), operator, arsenal, missions, archives,
+│   │                       # records, connect
 │   ├── three/              # IntelligenceCore (gate + lazy scene), CoreScene, CoreFallback
-│   └── ui/                 # SectionShell, SplitText, Counter, Reveal, TiltCard, MagneticButton, ...
+│   └── ui/                 # SectionShell, SplitText, CodeTicker, Counter, Reveal, TiltCard, MagneticButton, ...
 ├── constants/              # data.ts (content), dictionary.ts (id/en), sections, stats, arsenal
-├── hooks/                  # theme, language, modals, Lenis, active section, contact form, media queries
+├── hooks/                  # useMotionPreference (MotionProvider, single source for motion), theme,
+│                           # language, modals, Lenis, active section, contact form, media queries,
+│                           # useOffscreenPause, useScrollProgress, usePointerParallax
 ├── motion/                 # shared easing + framer-motion variants
 ├── types/                  # portfolio content types
-└── utils/                  # capability detection, career maths, tech icons, link helpers
+└── utils/                  # capability detection, career maths, tech icons, link helpers, retryImport
 ```
 
 All visible content lives in `src/constants/data.ts` (profile, experience, projects,

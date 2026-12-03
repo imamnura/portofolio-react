@@ -319,7 +319,7 @@ state only at 390–767 and 1024–1279, icon only at 768–1023 (room for the n
 | dark | focus ring on the marquee band | #0B1220 / #F3F6FC | 17.30 | 3 | PASS | without the override it would be 2.82 (fixed by design) |
 
 The proposed accent `#2F5BFF` reached only 4.28:1 on surface-2, so it was darkened to `#2B55F5`.
-Navy text on the blue accent would be 3.62:1, so every accent fill uses `--on-accent` instead
+Navy text on the blue accent would be 3.32:1 (#0B1220 on #2B55F5), so every accent fill uses `--on-accent` instead
 (`tokens.test.ts` forbids `bg-accent … text-ink`). The test computes all text pairs above.
 
 ## Lighthouse (mobile, simulated throttling), final build
@@ -345,3 +345,15 @@ element is now the tagline paragraph.
 | `pnpm test:run` (twice) | 57 files, 483 tests pass, both runs |
 | `pnpm test:coverage` | lines 98.88 % (statements 97.63, branches 93.81, functions 98.02); baseline 87.84 % |
 | `pnpm build` | initial JS 166.44 kB gzip (entry 100.75 + framer 62.27 + jsx-runtime 3.42; budget 171 kB); CoreScene async 246.75 kB; CSS 14.23 kB; no chunk-size warning |
+
+### Polish wave (review follow-ups)
+
+Section rules draw in on first view (framer, was an off-screen CSS animation); stagger regression
+tests that fail if delays move back to the `transition` prop; the unused project `gradient` /
+`shadow` fields (the last orange / amber classes) removed, CSS 14.23 -> 13.48 kB gzip with no
+orange / amber rules; at 1024 px the orbital decor bleeds 12 % (22 % from 1280) and the hero meta
+labels have a surface background, so no satellite covers text with Motion Off or On (checked light
+and dark); each tagline sentence is its own line with I bound to the next word (390 px: 2 lines,
+320 px: 3 lines, no orphan), caret out of the flow; name / tagline no longer remount when the boot
+finishes; the Motion hint is a labelled region. Gate: 492 tests (twice), lines 98.88 %, initial JS
+166.41 kB gzip.
