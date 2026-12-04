@@ -86,7 +86,6 @@ describe("design tokens", () => {
     const token = (body: string, name: string, fallback = "") =>
       body.match(new RegExp(`${name}:\\s*(#[0-9a-f]{6})`))?.[1] ?? fallback;
     const light = block(/:root\s*\{([^}]*)\}/);
-    const _dark = block(/\n\.dark\s*\{([^}]*)\}/);
     const resolve = (body: string, name: string, base = light) =>
       token(body, name, token(base, name));
 

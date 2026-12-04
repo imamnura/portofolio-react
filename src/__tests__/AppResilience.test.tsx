@@ -9,8 +9,6 @@ vi.mock("../components/sections/records/RecordsSection", () => {
   throw new TypeError("Failed to fetch dynamically imported module");
 });
 
-beforeEach(() => {});
-
 afterEach(() => {
   window.sessionStorage.clear();
 });
